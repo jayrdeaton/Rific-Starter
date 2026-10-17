@@ -1,3 +1,5 @@
+import { AppbarBackAction } from '@rific/feedback-press'
+import { getScrollViewConfig } from '@rific/scroll-view'
 import { useToast } from '@rific/toaster'
 import { act, render } from '@testing-library/react-native'
 import { Text } from 'react-native'
@@ -25,6 +27,7 @@ jest.mock('@rific/auto-paper', () => ({
 }))
 
 jest.mock('@rific/feedback-press', () => ({
+  AppbarBackAction: () => null,
   hapticActions: { initialize: (payload: unknown) => ({ payload, type: 'haptic/initialize' }) },
   soundActions: { initialize: (payload: unknown) => ({ payload, type: 'sound/initialize' }) },
   FeedbackPressProvider: (props: any) => {
@@ -115,6 +118,15 @@ describe('Providers', () => {
     )
     expect(mockFeedbackProviderCalls.length).toBeGreaterThan(0)
     expect(mockFeedbackProviderCalls[0]).toEqual(expect.objectContaining({ soundInitialValue: expect.objectContaining({ enabled: true }) }))
+  })
+
+  it("makes feedback-press's AppbarBackAction the back button of every ScrollViewHeader", async () => {
+    await render(
+      <Providers>
+        <Text>child</Text>
+      </Providers>
+    )
+    expect(getScrollViewConfig().BackAction).toBe(AppbarBackAction)
   })
 
   it("routes useUpdater's onError through the update-error toast instead of the default Alert", async () => {

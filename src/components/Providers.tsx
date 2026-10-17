@@ -1,7 +1,7 @@
 import * as AutoPaper from '@rific/auto-paper'
 import { Drawer, DrawerProvider } from '@rific/drawer'
-import { FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
-import { scrollViewActions, type ScrollViewSettings, ScrollViewSettingsProvider } from '@rific/scroll-view'
+import { AppbarBackAction, FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
+import { scrollViewActions, ScrollViewConfigProvider, type ScrollViewSettings, ScrollViewSettingsProvider } from '@rific/scroll-view'
 import { type HistoryContainerProps, HistoryModal, type ToastCardProps, Toaster, ToastProvider, useUpdateErrorToast } from '@rific/toaster'
 import { useUpdater } from '@rific/updater'
 import * as Haptics from 'expo-haptics'
@@ -88,13 +88,17 @@ const UpdateChecker = () => {
   return null
 }
 
+// ScrollViewConfigProvider makes every ScrollViewHeader's back button (each screen's
+// backAction={safeBack}) feedback-press's AppbarBackAction instead of Paper's plain one, so it clicks
+// and buzzes like every other button. That component reads FeedbackPressProvider, which FeedbackBridge
+// mounts above this.
 const ScrollViewBridge = ({ children }: ProvidersProps) => {
   const scrollView = useSelector((state: RootState) => state.scrollView)
   const dispatch = useDispatch()
   const onChange = useCallback((settings: ScrollViewSettings) => dispatch(scrollViewActions.initialize(settings)), [dispatch])
   return (
     <ScrollViewSettingsProvider onChange={onChange} initialValue={scrollView}>
-      {children}
+      <ScrollViewConfigProvider BackAction={AppbarBackAction}>{children}</ScrollViewConfigProvider>
     </ScrollViewSettingsProvider>
   )
 }
