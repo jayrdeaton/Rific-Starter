@@ -29,7 +29,7 @@ Verified 2026-10-16 in a Release build from this Mac's Xcode 27 on the iOS 27 si
 ```bash
 npm run lint          # expo lint .
 npm run fix            # expo lint . --fix
-npm test               # Jest (13 suites, 92 tests)
+npm test               # Jest (13 suites, 93 tests)
 npm run test:watch     # Jest --watchAll
 npm run typecheck      # tsc
 npm run verify         # lint + test + typecheck
