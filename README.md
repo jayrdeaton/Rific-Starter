@@ -2,19 +2,19 @@
 
 A lean, production-ready Expo starter with file-based routing, Redux, theming, and a curated set of `@rific` packages pre-wired.
 
-**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound starts off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers.
+**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound starts off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers. Pinch-to-zoom needs a touch screen.
 
 ## Stack
 
 | Layer | Package |
 |---|---|
-| Framework | Expo ~57 / React Native ~0.86 |
-| Navigation | expo-router ~57 |
+| Framework | Expo ~58 / React Native ~0.88 |
+| Navigation | expo-router ~58 |
 | State | Redux Toolkit + redux-persist |
 | UI | react-native-paper ~5 |
-| Gestures | react-native-gesture-handler ~2.32 |
-| Animations | react-native-reanimated ~4.5 |
-| OTA | expo-updates ~57 |
+| Gestures | react-native-gesture-handler ~3.3 |
+| Animations | react-native-reanimated ~4.7 |
+| OTA | expo-updates ~58 |
 | Language | TypeScript ~6 |
 
 ---
@@ -222,6 +222,37 @@ import { TextInput as PaperTextInput } from 'react-native-paper';
 
 const [notes, setNotes] = useState<string | null>(null); // onChangeText reports null when empty
 <ResizableInput value={notes} onChangeText={setNotes} minHeight={80} maxHeight={300} />
+```
+
+---
+
+### `@rific/gestures`
+
+Shared gestures, so every swipe and pinch feels the same. `SwipeToDismiss` is content swiped or flicked away sideways (and with `edge`, off the top or bottom edge too): it follows the finger, fades, springs back when let go short, and calls `onDismiss` once it has flown off. Without an `edge` a drag that starts up or down is left to the scroll view around it, so it fits swipe-to-delete rows, and its ref's `restore()` brings content back when the app declines the dismissal (a confirm cancelled). `PinchZoomView` zooms its content about the point between the fingers and pans it, clamped so the view is never left uncovered; `usePinchZoom` is the same zoom as a gesture and shared values, for content that applies the transform itself (a Skia canvas). There's nothing to wire: it only needs the `GestureHandlerRootView` already at the root of [`Providers.tsx`](src/components/Providers.tsx). See [`demos/gestures.tsx`](src/app/demos/gestures.tsx) for rows swiped away in a scroll view (one asks first and comes back on Cancel), a banner swiped off the bottom edge, and a photo to pinch. On the web a swipe works with a mouse too, but a pinch needs a touch screen.
+
+```tsx
+import { PinchZoomView, SwipeToDismiss, type SwipeToDismissHandle } from '@rific/gestures'
+
+// a row in a ScrollView or FlatList; keep a delete button too, since a screen reader can't swipe
+<SwipeToDismiss onDismiss={() => remove(item.id)}>
+  <Row item={item} />
+</SwipeToDismiss>
+
+// asking first: the row flies off, and comes back on Cancel
+const swipe = useRef<SwipeToDismissHandle>(null)
+<SwipeToDismiss ref={swipe} onDismiss={() => setConfirming(true)}>
+  <Row item={item} />
+</SwipeToDismiss>
+swipe.current?.restore()
+
+// a banner at the bottom of the screen, also pushed down off it
+<SwipeToDismiss edge='bottom' onDismiss={hide}>
+  <Banner />
+</SwipeToDismiss>
+
+<PinchZoomView style={{ height: 240 }}>
+  <Image source={{ uri }} style={{ height: '100%', width: '100%' }} />
+</PinchZoomView>
 ```
 
 ---

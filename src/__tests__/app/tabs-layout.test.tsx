@@ -2,7 +2,7 @@ import { render } from '@testing-library/react-native'
 
 import TabsLayout from '../../app/(tabs)/_layout'
 
-jest.mock('expo-router', () => ({
+jest.mock('expo-router/js-tabs', () => ({
   Tabs: Object.assign((props: any) => props.children, { Screen: () => null })
 }))
 

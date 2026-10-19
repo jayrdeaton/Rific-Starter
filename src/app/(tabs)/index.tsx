@@ -52,6 +52,13 @@ const INSTALLED: PackageEntry[] = [
     route: '/demos/focus-chain'
   },
   {
+    name: 'gestures',
+    label: '@rific/gestures',
+    icon: 'gesture-swipe',
+    description: 'Swipe to dismiss sideways or off an edge, and pinch to zoom',
+    route: '/demos/gestures'
+  },
+  {
     name: 'resizable-input',
     label: '@rific/resizable-input',
     icon: 'resize',
@@ -114,11 +121,17 @@ const OPTIONAL: PackageEntry[] = [
 
 type PackageCardProps = { pkg: PackageEntry; cta: string }
 
+// Paper's Card.Title centers its 30pt title box and the subtitle in a 72pt minimum with no padding
+// of its own, so a one-line description (50pt of text) gets 11pt above the name and a two-line one
+// (70pt) gets 1pt. Padding by that same 11pt keeps one-line cards exactly as they were and gives
+// two-line cards the same gap, however the window wraps them.
+const CARD_TITLE_GAP = (72 - (30 + 20)) / 2
+
 const PackageCard = ({ pkg, cta }: PackageCardProps) => {
   const router = useRouter()
   return (
     <Card mode='elevated' style={styles.card} onPress={() => router.push(pkg.route)}>
-      <Card.Title title={pkg.label} titleVariant='labelLarge' subtitle={pkg.description} subtitleNumberOfLines={2} left={(props) => <Avatar.Icon {...props} icon={pkg.icon} size={40} />} />
+      <Card.Title style={styles.cardTitle} title={pkg.label} titleVariant='labelLarge' subtitle={pkg.description} subtitleNumberOfLines={2} left={(props) => <Avatar.Icon {...props} icon={pkg.icon} size={40} />} />
       <Card.Actions>
         <Button compact onPress={() => router.push(pkg.route)}>
           {cta}
@@ -165,6 +178,7 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   card: { marginBottom: 12 },
+  cardTitle: { paddingVertical: CARD_TITLE_GAP },
   container: { paddingHorizontal: 16, paddingTop: 16 },
   divider: { marginVertical: 24 },
   fill: { flex: 1 },

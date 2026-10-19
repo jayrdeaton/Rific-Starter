@@ -63,8 +63,7 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
         }
-      ],
-      "./plugins/withSceneDelegate"
+      ]
     ],
     "extra": {
       "router": {},

@@ -1,7 +1,7 @@
 import { TouchableRipple } from '@rific/feedback-press'
 import { ScrollViewChromeProvider, useScrollViewChromeReveal, useScrollViewChromeStyle } from '@rific/scroll-view'
 import { useIsFocused } from 'expo-router'
-import { type BottomTabBarProps, Tabs } from 'expo-router/tabs'
+import { type BottomTabBarProps, Tabs } from 'expo-router/js-tabs'
 import { StyleSheet, View } from 'react-native'
 import { Icon, Text, useTheme } from 'react-native-paper'
 import Animated from 'react-native-reanimated'
@@ -19,7 +19,7 @@ const TABS: Record<string, { icon: string; label: string }> = {
 // A tab bar this app draws itself, absolutely positioned over the screen's bottom, so it can move:
 // useScrollViewChromeStyle() is the shared offset that hides and reveals it in lockstep with the
 // focused screen's ScrollViewFooter, as one piece.
-const TabBar = ({ navigation, state }: BottomTabBarProps) => {
+const TabBar = ({ navigateToTab, state }: BottomTabBarProps) => {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
   const chromeStyle = useScrollViewChromeStyle()
@@ -39,7 +39,7 @@ const TabBar = ({ navigation, state }: BottomTabBarProps) => {
             accessibilityState={{ selected: focused }}
             style={styles.tab}
             onPress={() => {
-              navigation.navigate(route.name)
+              navigateToTab(route.key)
               // Tapping the tab you're already on brings a hidden bar back.
               if (focused) reveal()
             }}
