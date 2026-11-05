@@ -4,28 +4,36 @@ import * as SplashScreen from 'expo-splash-screen'
 import RootLayout from '../../app/_layout'
 
 const mockStackProps: any[] = []
+const mockNavigationThemes: any[] = []
 jest.mock('expo-router', () => ({
+  DarkTheme: { dark: true, colors: { background: 'dark grey', card: 'dark card' } },
+  DefaultTheme: { dark: false, colors: { background: 'light grey', card: 'light card' } },
   Stack: Object.assign(
     (props: any) => {
       mockStackProps.push(props)
       return props.children
     },
     { Screen: () => null }
-  )
+  ),
+  ThemeProvider: (props: any) => {
+    mockNavigationThemes.push(props.value)
+    return props.children
+  }
 }))
 
 jest.mock('../../components/Providers', () => ({
   Providers: (props: any) => props.children
 }))
 
-const mockUseAutoPaperTheme = jest.fn(() => ({ dark: false }))
+const mockUseAutoPaperTheme = jest.fn(() => ({ colors: { background: '#FFFFFF' }, dark: false }))
 jest.mock('@rific/auto-paper', () => ({
   useAutoPaperTheme: () => mockUseAutoPaperTheme()
 }))
 
 beforeEach(() => {
   mockStackProps.length = 0
-  mockUseAutoPaperTheme.mockReturnValue({ dark: false })
+  mockNavigationThemes.length = 0
+  mockUseAutoPaperTheme.mockReturnValue({ colors: { background: '#FFFFFF' }, dark: false })
 })
 
 describe('RootLayout', () => {
@@ -49,8 +57,21 @@ describe('RootLayout', () => {
   })
 
   it('styles the status bar light on a dark theme', async () => {
-    mockUseAutoPaperTheme.mockReturnValue({ dark: true })
+    mockUseAutoPaperTheme.mockReturnValue({ colors: { background: '#000000' }, dark: true })
     await render(<RootLayout />)
     expect(mockStackProps.at(-1).screenOptions).toEqual(expect.objectContaining({ statusBarStyle: 'light' }))
+  })
+
+  // The navigation theme's background is what native-stack paints around every screen, so it's the
+  // app's own, not DefaultTheme's light grey (which showed in a sliding screen's corners).
+  it('gives the stack a light navigation theme with the app background on a light theme', async () => {
+    await render(<RootLayout />)
+    expect(mockNavigationThemes.at(-1)).toEqual({ dark: false, colors: { background: '#FFFFFF', card: 'light card' } })
+  })
+
+  it('gives the stack a dark navigation theme with the app background on a dark theme', async () => {
+    mockUseAutoPaperTheme.mockReturnValue({ colors: { background: '#000000' }, dark: true })
+    await render(<RootLayout />)
+    expect(mockNavigationThemes.at(-1)).toEqual({ dark: true, colors: { background: '#000000', card: 'dark card' } })
   })
 })

@@ -1,6 +1,7 @@
 import { useAutoPaperTheme } from '@rific/auto-paper'
-import { Stack } from 'expo-router'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
+import { useMemo } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 
 import { Providers } from '@/components/Providers'
@@ -18,16 +19,28 @@ SplashScreen.setOptions({ duration: 500, fade: true })
 // above react-native-screens' stack there, so the bar keeps the system's style. Release builds
 // (preview, production) don't have it.
 //
+// expo-router hands React Navigation no theme, so it used DefaultTheme, and native-stack paints that
+// theme's background (a light grey) on the layer around every screen: on iOS it showed in a sliding
+// screen's rounded corners on every push and pop. So the stack gets a navigation theme in the app's own
+// mode, with the app's own background. Built as the stack renders, never at import, where a test may
+// stand in for expo-router without its themes.
+//
 // On web, screens sit in a centered column (screenShell) over the theme's background, so a wide
 // window doesn't stretch them. Dialogs, toasts and drawers render above this, so they still use the
 // whole window, the same as in the games.
 const RootNavigator = () => {
   const { colors, dark } = useAutoPaperTheme()
+  const navigationTheme = useMemo(() => {
+    const base = dark ? DarkTheme : DefaultTheme
+    return { ...base, colors: { ...base.colors, background: colors.background } }
+  }, [dark, colors.background])
   const stack = (
-    <Stack screenOptions={{ headerShown: false, statusBarStyle: dark ? 'light' : 'dark' }}>
-      <Stack.Screen name='index' />
-      <Stack.Screen name='(tabs)' />
-    </Stack>
+    <ThemeProvider value={navigationTheme}>
+      <Stack screenOptions={{ headerShown: false, statusBarStyle: dark ? 'light' : 'dark' }}>
+        <Stack.Screen name='index' />
+        <Stack.Screen name='(tabs)' />
+      </Stack>
+    </ThemeProvider>
   )
   if (Platform.OS !== 'web') return stack
   return (
