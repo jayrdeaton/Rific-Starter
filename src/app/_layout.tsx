@@ -1,4 +1,5 @@
 import { useAutoPaperTheme } from '@rific/auto-paper'
+import { setReloadSplash } from '@rific/updater'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useMemo } from 'react'
@@ -9,6 +10,9 @@ import { screenShell } from '@/utils/webLayout'
 
 SplashScreen.preventAutoHideAsync()
 SplashScreen.setOptions({ duration: 500, fade: true })
+// An OTA update restarts the app behind its splash (app.json's splash images), not expo-updates' white loading
+// screen. @rific/updater takes the colors from app.json itself.
+setReloadSplash({ image: require('../../assets/images/splash-light.png'), darkImage: require('../../assets/images/splash-dark.png') })
 
 // The status bar is styled here, per screen, rather than by a React Native StatusBar (auto-paper's
 // Provider gets statusBar={false}, see Theme.tsx): an app linked against the iOS 27 SDK can't set it
