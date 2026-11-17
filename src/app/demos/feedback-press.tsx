@@ -1,7 +1,8 @@
-import { AppbarAction, Button, Card, Checkbox, Chip, FAB, IconButton, SegmentedButtons, Switch, useHapticSettings, useHoldToRepeat, useHoldToRepeatByKey, useSoundSettings, useVibration } from '@rific/feedback-press'
+import { AppbarAction, Button, Card, Checkbox, Chip, FAB, IconButton, SegmentedButtons, Switch, useHapticSettings, useHoldToRepeat, useHoldToRepeatByKey, useMusicSettings, useSoundSettings, useVibration } from '@rific/feedback-press'
+import { type PlayOptions, useGatedLoopingAudio, useMusic } from '@rific/feedback-press/audio'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { NotificationFeedbackType } from 'expo-haptics'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Text, useTheme } from 'react-native-paper'
 
@@ -11,6 +12,68 @@ import { hapticsSupported } from '@/utils/haptics'
 import { safeBack } from '@/utils/navigation'
 
 const HOLD_KEYS = ['A', 'B', 'C'] as const
+
+// Relative, not the @/ alias: static require() calls Metro's asset plugin resolves at bundle time.
+// All three are built by scripts/build-loops.mjs: two 8 second tracks in one key, so they
+// crossfade, and a one second engine hum.
+const CALM_MUSIC = require('../../../assets/sounds/music-calm.wav')
+const LIVELY_MUSIC = require('../../../assets/sounds/music-lively.wav')
+const ENGINE_SOUND = require('../../../assets/sounds/engine.wav')
+
+const MUSIC_VOLUME = 0.4
+type Track = 'off' | 'calm' | 'lively'
+
+// Each play's volume (0 to 1) and rate (0.5 to 2, the pitch moving with it), on the Default chime.
+const LEVELS: { label: string; options: () => PlayOptions }[] = [
+  { label: 'Quiet', options: () => ({ volume: 0.3 }) },
+  { label: 'Low', options: () => ({ rate: 0.7 }) },
+  { label: 'High', options: () => ({ rate: 1.5 }) },
+  { label: 'Varied', options: () => ({ rate: 0.9 + Math.random() * 0.2 }) }
+]
+
+// How long the engine takes to rev from idle to full while held, and to fall back once let go.
+const REV_UP_SECONDS = 1.5
+const REV_DOWN_SECONDS = 1
+
+// Its own component, so the per-frame rev level only re-renders this, not the whole screen.
+const EngineDemo = () => {
+  const theme = useTheme()
+  const engine = useGatedLoopingAudio(ENGINE_SOUND)
+  const [revving, setRevving] = useState(false)
+  const [shown, setShown] = useState(0)
+  const rev = useRef(0)
+
+  // setLevel is made to be called every frame: the hook only reaches the player a few times a
+  // second, and only when the level moved. Volume and rate both climb with the rev, so the pitch
+  // rises; at 0 the loop goes silent and pauses itself.
+  useEffect(() => {
+    let frame = 0
+    let last = Date.now()
+    const tick = () => {
+      const now = Date.now()
+      const dt = (now - last) / 1000
+      last = now
+      rev.current = revving ? Math.min(1, rev.current + dt / REV_UP_SECONDS) : Math.max(0, rev.current - dt / REV_DOWN_SECONDS)
+      const t = rev.current
+      engine.setLevel(t > 0 ? 0.25 + 0.6 * t : 0, 0.7 + 1.1 * t)
+      setShown((prev) => (Math.abs(prev - t) >= 0.01 || t === 0 ? t : prev))
+      if (revving || t > 0) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [engine, revving])
+
+  return (
+    <View style={styles.engine}>
+      <View accessibilityLabel={`Engine at ${Math.round(shown * 100)} percent`} style={[styles.engineTrack, { backgroundColor: theme.colors.surfaceVariant }]}>
+        <View style={[styles.engineFill, { backgroundColor: theme.colors.primary, width: `${shown * 100}%` }]} />
+      </View>
+      <Button mode='contained' icon='engine' soundDisabled style={styles.start} onPressIn={() => setRevving(true)} onPressOut={() => setRevving(false)} onPress={() => {}}>
+        Hold to Rev
+      </Button>
+    </View>
+  )
+}
 
 // How far the Hit Slop demo's touch area reaches past the 40pt button: 12 makes a 64pt target.
 const SLOP = 12
@@ -24,6 +87,7 @@ const FeedbackPressDemo = () => {
   const theme = useTheme()
   const { settings: hapticSettings, set: setHapticSettings } = useHapticSettings()
   const { settings: soundSettings, set: setSoundSettings } = useSoundSettings()
+  const { settings: musicSettings, set: setMusicSettings } = useMusicSettings()
   const vibration = useVibration()
   const { playClick, playPop, playChime, playBuzz, playClassicClick, playClassicPop, playClassicChime, playClassicBuzz } = useFeedbackSounds()
   const soundSets = [
@@ -50,6 +114,13 @@ const FeedbackPressDemo = () => {
   const [switchOn, setSwitchOn] = useState(true)
   const [segment, setSegment] = useState('day')
   const [slopPresses, setSlopPresses] = useState({ plain: 0, slop: 0 })
+
+  // One useMusic per track, each at 0 while the other plays: a change of volume fades, so picking
+  // the other track crossfades. Both are silent while the Music setting is off, and stop when this
+  // screen closes, since they belong to it.
+  const [track, setTrack] = useState<Track>('off')
+  useMusic(CALM_MUSIC, track === 'calm' ? MUSIC_VOLUME : 0)
+  useMusic(LIVELY_MUSIC, track === 'lively' ? MUSIC_VOLUME : 0)
 
   const [count, setCount] = useState(0)
   const increment = useCallback(() => setCount((c) => c + 1), [])
@@ -108,7 +179,7 @@ const FeedbackPressDemo = () => {
             App Settings
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            App-wide switches, not just this screen&apos;s demo toggles below: haptics persists via the same redux-backed FeedbackPressProvider wiring every wrapped component already reads from, and sound persists alongside it. Both survive an app restart.
+            App-wide switches, not just this screen&apos;s demo toggles below: haptics persists via the same redux-backed FeedbackPressProvider wiring every wrapped component already reads from, and sound and music persist alongside it. All three survive an app restart. Music is its own setting, apart from Sound, so a player can keep the effects and lose the music, or the other way round.
           </Text>
           <View style={styles.settingRow}>
             <Text variant='bodyMedium'>Haptics</Text>
@@ -120,6 +191,10 @@ const FeedbackPressDemo = () => {
           <View style={styles.settingRow}>
             <Text variant='bodyMedium'>Sound</Text>
             <Switch accessibilityLabel='Sound' value={soundSettings.enabled} onValueChange={(v) => setSoundSettings({ enabled: v })} />
+          </View>
+          <View style={styles.settingRow}>
+            <Text variant='bodyMedium'>Music</Text>
+            <Switch accessibilityLabel='Music' value={musicSettings.enabled} onValueChange={(v) => setMusicSettings({ enabled: v })} />
           </View>
 
           <Divider style={styles.divider} />
@@ -221,13 +296,64 @@ const FeedbackPressDemo = () => {
               </Text>
               <View style={styles.row}>
                 {set.sounds.map((s) => (
-                  <Chip key={s.label} soundDisabled onPress={s.fn} compact>
+                  <Chip key={s.label} soundDisabled onPress={() => s.fn()} compact>
                     {s.label}
                   </Chip>
                 ))}
               </View>
             </View>
           ))}
+
+          <Text variant='labelLarge' style={styles.soundSetLabel}>
+            Volume and Rate
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            Every play function takes PlayOptions: a volume from 0 to 1 and a rate from 0.5 to 2, which moves the pitch with it. Varied picks a slightly different rate each tap, so a sound repeated often doesn&apos;t grate. iOS Safari ignores a page&apos;s volume, so Quiet plays at full volume there.
+          </Text>
+          <View style={[styles.row, styles.item]}>
+            {LEVELS.map((level) => (
+              <Chip key={level.label} soundDisabled onPress={() => playChime(level.options())} compact>
+                {level.label}
+              </Chip>
+            ))}
+          </View>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            Music
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            useMusic loops a track while the Music setting is on. A change of volume fades, so two tracks, each at 0 while the other plays, crossfade: pick one, then the other. A track at 0 pauses once it has faded out and picks up where it left off, and turning Music off silences both at once.
+          </Text>
+          {!musicSettings.enabled && (
+            <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.error }]}>
+              Music is off: turn it on under App Settings to hear these.
+            </Text>
+          )}
+          <SegmentedButtons
+            style={styles.item}
+            value={track}
+            onValueChange={(value) => setTrack((Array.isArray(value) ? value[0] : value) as Track)}
+            buttons={[
+              { value: 'off', label: 'Off', icon: 'music-off' },
+              { value: 'calm', label: 'Calm', icon: 'music' },
+              { value: 'lively', label: 'Lively', icon: 'music-circle' }
+            ]}
+          />
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            Looping Audio
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            useGatedLoopingAudio plays one looping clip whose volume and rate you set every frame, for a sound that follows the game: a rolling ball, wind, an engine. Hold the button to rev: the level and the pitch climb while you hold and fall back when you let go. It&apos;s gated on the Sound setting (useLoopingAudio is the same without the gate).
+          </Text>
+          {!soundSettings.enabled && (
+            <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.error }]}>
+              Sound is off: turn it on under App Settings to hear the engine.
+            </Text>
+          )}
+          <EngineDemo />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -352,6 +478,9 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
+  engine: { gap: 12 },
+  engineFill: { height: '100%' },
+  engineTrack: { borderRadius: 2, height: 4, overflow: 'hidden' },
   fabRow: { flexDirection: 'row', gap: 16, justifyContent: 'center', paddingVertical: 8 },
   fill: { flex: 1 },
   hint: { marginBottom: 12 },
@@ -366,7 +495,8 @@ const styles = StyleSheet.create({
   slopOutlineExtended: { borderRadius: 20 + SLOP, bottom: ICON_BUTTON_MARGIN - SLOP, left: ICON_BUTTON_MARGIN - SLOP, right: ICON_BUTTON_MARGIN - SLOP, top: ICON_BUTTON_MARGIN - SLOP },
   slopOutlinePlain: { borderRadius: 20, bottom: ICON_BUTTON_MARGIN, left: ICON_BUTTON_MARGIN, right: ICON_BUTTON_MARGIN, top: ICON_BUTTON_MARGIN },
   slopRow: { flexDirection: 'row', gap: 48, justifyContent: 'center', paddingVertical: 8 },
-  soundSetLabel: { marginBottom: 4 }
+  soundSetLabel: { marginBottom: 4 },
+  start: { alignSelf: 'flex-start' }
 })
 
 export default FeedbackPressDemo

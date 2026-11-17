@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { configureStore } from '@reduxjs/toolkit'
 import { themeActions } from '@rific/auto-paper'
-import { hapticActions, soundActions } from '@rific/feedback-press'
+import { hapticActions, musicActions, soundActions } from '@rific/feedback-press'
 import { scrollViewActions } from '@rific/scroll-view'
 
 import { defaultSettingsState, settingsActions } from '../../redux/settingsSlice'
@@ -22,16 +22,18 @@ describe('store', () => {
     store.dispatch(scrollViewActions.initialize(initialState.scrollView))
     store.dispatch(hapticActions.initialize(initialState.haptic))
     store.dispatch(soundActions.initialize(initialState.sound))
+    store.dispatch(musicActions.initialize(initialState.music))
     store.dispatch(settingsActions.initialize(initialState.settings))
   })
 
   describe('state shape', () => {
-    it('has theme, scrollView, haptic, sound, and settings keys', () => {
+    it('has theme, scrollView, haptic, sound, music, and settings keys', () => {
       const state = store.getState()
       expect(state).toHaveProperty('theme')
       expect(state).toHaveProperty('scrollView')
       expect(state).toHaveProperty('haptic')
       expect(state).toHaveProperty('sound')
+      expect(state).toHaveProperty('music')
       expect(state).toHaveProperty('settings')
     })
 
@@ -62,12 +64,17 @@ describe('store', () => {
       expect(store.getState().sound.enabled).toBe(!__DEV__)
     })
 
+    it('initializes music defaults', () => {
+      // Music is its own setting with the same !__DEV__ default as sound, so tests stay quiet too
+      expect(store.getState().music.enabled).toBe(!__DEV__)
+    })
+
     // A production bundle (__DEV__ false) is the only place web and native defaults differ, so this
     // loads a fresh copy of the store under one, once per platform.
     it.each([
       ['ios', true],
       ['web', false]
-    ])('defaults sound to %s in production: %s', (os, enabled) => {
+    ])('defaults sound and music on %s in production to %s', (os, enabled) => {
       const globals = global as unknown as { __DEV__: boolean }
       const dev = globals.__DEV__
       globals.__DEV__ = false
@@ -75,7 +82,9 @@ describe('store', () => {
         jest.isolateModules(() => {
           jest.replaceProperty(jest.requireActual<typeof import('react-native')>('react-native').Platform, 'OS', os as 'ios' | 'web')
           const { rootReducer: freshReducer } = jest.requireActual<typeof import('../../redux/store')>('../../redux/store')
-          expect(freshReducer(undefined, { type: '@@init' }).sound.enabled).toBe(enabled)
+          const state = freshReducer(undefined, { type: '@@init' })
+          expect(state.sound.enabled).toBe(enabled)
+          expect(state.music.enabled).toBe(enabled)
         })
       } finally {
         globals.__DEV__ = dev
@@ -84,6 +93,7 @@ describe('store', () => {
 
     it('initializes settings defaults', () => {
       expect(store.getState().settings.debug).toBe(false)
+      expect(store.getState().settings.chalkboard).toBe(false)
     })
   })
 
@@ -110,7 +120,8 @@ describe('store', () => {
   describe('rehydrate', () => {
     afterEach(() => AsyncStorage.clear())
 
-    // A blob persisted by an older build: theme has only `color`, settings has no fields at all.
+    // A blob persisted by an older build: theme has only `color`, settings has no fields at all,
+    // and music isn't there, since the slice is newer than the blob.
     // redux-persist's default reconciler would hard-replace both slices with exactly that, so this
     // checks every slice backfills its defaults instead, and that each one reads its own key (the
     // backfill looks up payload[namespace], so the store key has to match the slice namespace).
@@ -134,6 +145,7 @@ describe('store', () => {
       expect(state.settings).toEqual(defaultSettingsState)
       expect(state.theme).toEqual({ ...initialState.theme, color: '#ff0000' })
       expect(state.haptic.vibrate).toBe(false)
+      expect(state.music).toEqual(initialState.music)
     })
   })
 })

@@ -1,11 +1,14 @@
-import { AppearancePicker, AutoAppearancePicker, AutoPalettePicker, type AutoPaperTheme, ColorPicker, Dialog, FadingScrollView, HarmonyPicker, Menu, PalettePicker, resolveSeedColor, useAutoPaperTheme, useThemeSettings } from '@rific/auto-paper'
+import { AppearancePicker, AutoAppearancePicker, AutoPalettePicker, type AutoPaperTheme, ColorPicker, Dialog, FadingScrollView, getChalkboardColor, getContrastRatio, getTriadicPalette, HarmonyPicker, Menu, PalettePicker, resolveSeedColor, useAutoPaperTheme, useThemeSettings } from '@rific/auto-paper'
 import { Button, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text } from 'react-native-paper'
+import { useDispatch, useSelector } from 'react-redux'
 
+import { settingsActions } from '@/redux/settingsSlice'
+import { type RootState } from '@/redux/store'
 import { safeBack } from '@/utils/navigation'
 
 // Every color role the theme exposes, listed under Live Theme Colors and in the Fading Scroll View
@@ -27,6 +30,11 @@ const ColorRow = ({ hex, role }: { hex: string; role: string }) => {
   )
 }
 
+// A palette chip's text color against its fill, as a WCAG 2 contrast ratio (1 to 21).
+const contrastLabel = (on: string, bg: string) => `${getContrastRatio(on, bg).toFixed(1)}:1`
+
+const PALETTE_KEYS = ['primary', 'secondary', 'tertiary'] as const
+
 const AutoPaperDemo = () => {
   const router = useRouter()
   // useAutoPaperTheme() is a typed drop-in for react-native-paper's own useTheme(): same theme,
@@ -37,6 +45,9 @@ const AutoPaperDemo = () => {
     set
   } = useThemeSettings()
 
+  const chalkboard = useSelector((state: RootState) => state.settings.chalkboard)
+  const dispatch = useDispatch()
+
   const [dialogVisible, setDialogVisible] = useState(false)
   const [fadingDialogVisible, setFadingDialogVisible] = useState(false)
   const [menuVisible, setMenuVisible] = useState(false)
@@ -45,6 +56,8 @@ const AutoPaperDemo = () => {
   // theme into explicit-triad mode, but `color` is typed for that possibility (see the Two-Color
   // Theming demo below), so narrow it defensively here.
   const seedColor = resolveSeedColor(color)
+  // The seed's palette before any tone, to preview what getChalkboardColor makes of it in each mode.
+  const rawPalette = getTriadicPalette(seedColor, harmony)
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
@@ -77,7 +90,15 @@ const AutoPaperDemo = () => {
           <Text variant='titleMedium' style={styles.sectionLabel}>
             Appearance
           </Text>
-          <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} />
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            ColorPicker&apos;s size={'{40}'} matches AppearancePicker&apos;s height, so the two share a settings row, here with showLabels={'{false}'} so it fits a phone. Below 44 the swatch still takes taps out to 44pt.
+          </Text>
+          <View style={styles.appearanceRow}>
+            <View style={styles.fill}>
+              <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} showLabels={false} />
+            </View>
+            <ColorPicker value={seedColor} onChange={(c) => set({ color: c })} size={40} />
+          </View>
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -87,6 +108,32 @@ const AutoPaperDemo = () => {
             Controls how secondary and tertiary colors are derived from the seed.
           </Text>
           <HarmonyPicker value={harmony} onChange={(h) => set({ harmony: h })} showLabels={false} />
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            Palette Tone
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            Provider&apos;s paletteTone tones primary, secondary and tertiary after the harmony, given the appearance, and everything else derives from the toned colors. getChalkboardColor is a ready-made tone: deeper marker colors in light mode, pastel chalk in dark. The hue never moves, the seed you picked stays as it is, and success, warning and danger are never toned. This switch is the app&apos;s own chalkboard setting, which Theme.tsx passes to Provider.
+          </Text>
+          <View style={styles.blurRow}>
+            <Text variant='bodyMedium'>Chalkboard tone</Text>
+            <Switch accessibilityLabel='Chalkboard tone' value={chalkboard} onValueChange={(v) => dispatch(settingsActions.setChalkboard(v))} />
+          </View>
+          {[
+            { label: 'Untoned', tone: (c: string) => c },
+            { label: 'Marker (light)', tone: (c: string) => getChalkboardColor(c, false) },
+            { label: 'Chalk (dark)', tone: (c: string) => getChalkboardColor(c, true) }
+          ].map((row) => (
+            <View key={row.label} style={styles.toneRow}>
+              <Text variant='bodySmall' style={[styles.toneLabel, { color: theme.colors.onSurfaceVariant }]}>
+                {row.label}
+              </Text>
+              {PALETTE_KEYS.map((key) => (
+                <View key={key} accessibilityLabel={`${row.label} ${key}`} style={[styles.toneDot, { backgroundColor: row.tone(rawPalette[key]) }]} />
+              ))}
+            </View>
+          ))}
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -178,7 +225,7 @@ const AutoPaperDemo = () => {
             Derived Palette
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Primary, secondary, and tertiary derived from the seed using the selected harmony.
+            Primary, secondary, and tertiary derived from the seed using the selected harmony. Under each hex, getContrastRatio of the text on its fill: light text is kept only while it reads at 2.5:1 or better, dark text below that.
           </Text>
           <View style={styles.palette}>
             {[
@@ -192,6 +239,9 @@ const AutoPaperDemo = () => {
                 </Text>
                 <Text variant='labelSmall' style={[styles.paletteHex, { color: p.on + 'B3' }]}>
                   {p.bg}
+                </Text>
+                <Text variant='labelSmall' style={{ color: p.on + 'B3' }}>
+                  {contrastLabel(p.on, p.bg)}
                 </Text>
               </Surface>
             ))}
@@ -211,6 +261,9 @@ const AutoPaperDemo = () => {
                 </Text>
                 <Text variant='labelSmall' style={[styles.paletteHex, { color: p.on + 'B3' }]}>
                   {p.bg}
+                </Text>
+                <Text variant='labelSmall' style={{ color: p.on + 'B3' }}>
+                  {contrastLabel(p.on, p.bg)}
                 </Text>
               </Surface>
             ))}
@@ -259,6 +312,9 @@ const AutoPaperDemo = () => {
                 <Text variant='labelSmall' style={[styles.paletteHex, { color: p.on + 'B3' }]}>
                   {p.bg}
                 </Text>
+                <Text variant='labelSmall' style={{ color: p.on + 'B3' }}>
+                  {contrastLabel(p.on, p.bg)}
+                </Text>
               </Surface>
             ))}
           </View>
@@ -278,6 +334,9 @@ const AutoPaperDemo = () => {
                 <Text variant='labelSmall' style={[styles.paletteHex, { color: p.on + 'B3' }]}>
                   {p.bg}
                 </Text>
+                <Text variant='labelSmall' style={{ color: p.on + 'B3' }}>
+                  {contrastLabel(p.on, p.bg)}
+                </Text>
               </Surface>
             ))}
           </View>
@@ -296,6 +355,7 @@ const AutoPaperDemo = () => {
 }
 
 const styles = StyleSheet.create({
+  appearanceRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   autoPicker: { gap: 8 },
   autoPickerLabel: { marginBottom: 0 },
   autoPickers: { gap: 16 },
@@ -317,7 +377,10 @@ const styles = StyleSheet.create({
   paletteLabel: { fontWeight: '700' },
   paletteRow: { marginTop: 8 },
   paletteSublabel: { opacity: 0.6 },
-  sectionLabel: { marginBottom: 8 }
+  sectionLabel: { marginBottom: 8 },
+  toneDot: { borderRadius: 14, height: 28, width: 28 },
+  toneLabel: { flex: 1 },
+  toneRow: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingVertical: 4 }
 })
 
 export default AutoPaperDemo

@@ -1,12 +1,11 @@
 import * as AutoPaper from '@rific/auto-paper'
 import { Drawer, DrawerProvider } from '@rific/drawer'
-import { AppbarBackAction, FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
+import { AppbarBackAction, Chip, FeedbackPressProvider, hapticActions, type HapticSettings, IconButton, musicActions, type MusicSettings, Pressable, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
 import { scrollViewActions, ScrollViewConfigProvider, type ScrollViewSettings, ScrollViewSettingsProvider } from '@rific/scroll-view'
-import { type HistoryContainerProps, HistoryModal, type ToastCardProps, Toaster, ToastProvider, useUpdateErrorToast } from '@rific/toaster'
+import { type HistoryContainerProps, HistoryModal, ToastProvider, useUpdateErrorToast } from '@rific/toaster'
 import { useUpdater } from '@rific/updater'
-import * as Haptics from 'expo-haptics'
 import React, { useCallback, useEffect, useMemo } from 'react'
-import { BackHandler, StyleSheet, useWindowDimensions } from 'react-native'
+import { BackHandler, useWindowDimensions } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import * as RNPaper from 'react-native-paper'
@@ -18,6 +17,7 @@ import { useProviderSounds } from '@/hooks/sounds/useDefaultSounds'
 import { persistor, type RootState, store } from '@/redux/store'
 
 import { Theme } from './Theme'
+import { ThemedToaster } from './ThemedToaster'
 
 export type ProvidersProps = { children: React.ReactNode }
 
@@ -45,32 +45,22 @@ const HistoryDrawerContainer = ({ children, onClose, visible }: HistoryContainer
   )
 }
 
-// Each toast is drawn on auto-paper's BlurView, the surface Dialog and Menu use, so toasts frost
-// while the theme's blur setting is on and fall back to the solid surface when it's off (and on
-// Android, where expo-blur needs a blurTarget). overflow: 'hidden' so the card's corner radius clips
-// the blur.
-const ToastCard = ({ children, style }: ToastCardProps) => (
-  <AutoPaper.BlurView blur={AutoPaper.useBlur()} elevation={1} style={[style, styles.toastCard]}>
-    {children}
-  </AutoPaper.BlurView>
-)
-
-// The toast's title and caption in the theme's own type (bodyMedium/bodySmall, the same sizes as the
-// toaster's built-in 14/20 and 12/16), so an app that sets auto-paper's fontFamily gets it here too.
-const ThemedToaster = () => {
-  const { fonts } = AutoPaper.useAutoPaperTheme()
-  return <Toaster Card={ToastCard} captionStyle={fonts.bodySmall} historyModal={<HistoryModal Container={HistoryDrawerContainer} />} labelStyle={fonts.bodyMedium} />
-}
+// The toaster's Paper controls (the history and clear chips, and the history list's header buttons)
+// drawn with feedback-press's wrappers, so they click and buzz like every other control. Module
+// level, so ToastProvider gets the same object every render.
+const toastPaper = { ...RNPaper, Chip, IconButton }
 
 const FeedbackBridge = ({ children }: ProvidersProps) => {
   const haptic = useSelector((state: RootState) => state.haptic)
   const sound = useSelector((state: RootState) => state.sound)
+  const music = useSelector((state: RootState) => state.music)
   const dispatch = useDispatch()
   const onChange = useCallback((s: HapticSettings) => dispatch(hapticActions.initialize(s)), [dispatch])
   const onSoundChange = useCallback((s: SoundSettings) => dispatch(soundActions.initialize(s)), [dispatch])
+  const onMusicChange = useCallback((s: MusicSettings) => dispatch(musicActions.initialize(s)), [dispatch])
   const { playClick, playPop } = useProviderSounds()
   const soundConfig = useMemo(() => ({ selection: playClick, notification: playPop }), [playClick, playPop])
-  const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange, sound: soundConfig })
+  const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange, musicInitialValue: music, onMusicChange, sound: soundConfig })
   return (
     <FeedbackPressProvider paper={RNPaper} {...bridgeProps}>
       {children}
@@ -114,7 +104,12 @@ export const Providers = ({ children }: ProvidersProps) => {
                 <ScrollViewBridge>
                   <KeyboardProvider>
                     <Theme>
-                      <ToastProvider haptics={Haptics} paper={RNPaper}>
+                      {/* pressable: every press the toaster draws (a pressable toast, its history
+                          row) goes through feedback-press's Pressable, so it clicks and buzzes and
+                          honors the haptics and sound switches. That replaces the toaster's own
+                          expo-haptics tick, so there's no haptics prop. FeedbackBridge sits above
+                          Theme, so the Paper portal the stack renders through still sees it. */}
+                      <ToastProvider paper={toastPaper} pressable={Pressable}>
                         {/* Portal content (Dialog, Menu, ...) mounts at the nearest Portal.Host, so
                             without this one it would land at auto-paper's, above ToastProvider, and
                             useToast/useUpdateErrorToast would throw inside it. Toaster stays outside:
@@ -124,7 +119,7 @@ export const Providers = ({ children }: ProvidersProps) => {
                           <UpdateChecker />
                           {children}
                         </RNPaper.Portal.Host>
-                        <ThemedToaster />
+                        <ThemedToaster historyModal={<HistoryModal Container={HistoryDrawerContainer} />} />
                       </ToastProvider>
                     </Theme>
                   </KeyboardProvider>
@@ -137,7 +132,3 @@ export const Providers = ({ children }: ProvidersProps) => {
     </GestureHandlerRootView>
   )
 }
-
-const styles = StyleSheet.create({
-  toastCard: { overflow: 'hidden' }
-})

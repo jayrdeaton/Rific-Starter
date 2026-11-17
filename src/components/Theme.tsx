@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import MaskedView from '@react-native-masked-view/masked-view'
-import { Provider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { getChalkboardColor, Provider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
 import * as ExpoBlur from 'expo-blur'
 import { useFonts } from 'expo-font'
 import { type ReactNode, useCallback } from 'react'
@@ -15,6 +15,7 @@ export type ThemeProps = {
 
 export const Theme = ({ children }: ThemeProps) => {
   const settings = useSelector((state: RootState) => state.theme, shallowEqual)
+  const chalkboard = useSelector((state: RootState) => state.settings.chalkboard)
   const dispatch = useDispatch()
   const onChange = useCallback((s: ThemeSettings) => dispatch(themeActions.initialize(s)), [dispatch])
   // A one-shot callback, not a boolean, so there's nothing for useSplashReady to watch. This marks
@@ -38,9 +39,11 @@ export const Theme = ({ children }: ThemeProps) => {
   // the status bar app-wide, which is the only thing that component does on iOS, and with
   // UIViewControllerBasedStatusBarAppearance on (app.json) a mounted StatusBar logs an error.
   // maskedView is what lets FadingScrollView fade its content at the edges on iOS and Android
-  // (without it, it just scrolls; web needs nothing).
+  // (without it, it just scrolls; web needs nothing). paletteTone is getChalkboardColor while the
+  // app's chalkboard setting is on (a module-level function, so it's referentially stable, as
+  // Provider needs), and the untoned palette otherwise.
   return (
-    <Provider expoBlur={ExpoBlur} maskedView={MaskedView} statusBar={false} {...bridgeProps}>
+    <Provider expoBlur={ExpoBlur} maskedView={MaskedView} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
       {children}
     </Provider>
   )

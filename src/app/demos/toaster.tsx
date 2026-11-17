@@ -2,13 +2,19 @@ import { useThemeSettings } from '@rific/auto-paper'
 import { Button, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { LEVEL_COLORS, useToast } from '@rific/toaster'
+import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
-import { Divider, Text, useTheme } from 'react-native-paper'
+import { Avatar, Divider, Text, useTheme } from 'react-native-paper'
 
+import { ThemedToaster } from '@/components/ThemedToaster'
 import { safeBack } from '@/utils/navigation'
+
+// The stack this screen's second Toaster shows (see A Second Stack below).
+const TOP_STACK = 'top'
 
 const ToasterDemo = () => {
   const theme = useTheme()
+  const router = useRouter()
   const toast = useToast()
   const {
     settings: { blur },
@@ -124,10 +130,59 @@ const ToasterDemo = () => {
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
+            Tap a Toast
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            onPress in a toast&apos;s overrides makes its card a button: a tap calls it and dismisses the toast, and a swipe never taps it. leading draws a node of your own at the card&apos;s edge, here a Paper Avatar, in place of the level&apos;s icon. This app&apos;s ToastProvider takes feedback-press&apos;s Pressable, so the tap clicks and buzzes like every other button. The toast&apos;s history row is pressable too, which is why this one opens a route rather than acting on this screen&apos;s state.
+          </Text>
+          <Button
+            mode='outlined'
+            icon='gesture-tap'
+            style={styles.start}
+            compact
+            onPress={() =>
+              toast.info('Sam shared a demo', 'Tap to open Gestures', undefined, {
+                leading: <Avatar.Text label='S' size={24} />,
+                onPress: () => router.push('/demos/gestures')
+              })
+            }
+          >
+            Fire a Pressable Toast
+          </Button>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            A Toast That Stays
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            duration in a toast&apos;s overrides gives that toast its own time in place of the Toaster&apos;s 7 seconds. Infinity keeps it up until it&apos;s tapped, swiped away or dismissed, and while it stays it takes one of the Toaster&apos;s three places.
+          </Text>
+          <View style={styles.row}>
+            <Button mode='outlined' icon='pin' compact onPress={() => toast.info('This one stays', 'Tap it or swipe it away', undefined, { duration: Infinity, onPress: () => toast.success('Dismissed with a tap') })}>
+              Until Dismissed
+            </Button>
+            <Button mode='outlined' icon='timer-sand' compact onPress={() => toast.success('Gone in 2 seconds', undefined, undefined, { duration: 2000 })}>
+              Two Seconds
+            </Button>
+          </View>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            A Second Stack
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            stack in a toast&apos;s overrides sends it to a Toaster of its own: this screen mounts a second one at the top, made for a game where each player at the table gets a Toaster turned to face them (through renderFrame). The main Toaster shows only toasts sent to no stack, each Toaster counts its own limit, and every toast still lands in the one history. A stack&apos;s toasts wait while no Toaster for it is mounted, so one fired here and not yet gone waits for this screen to come back.
+          </Text>
+          <Button mode='outlined' icon='arrow-collapse-up' style={styles.start} compact onPress={() => toast.info('On the top stack', "Shown by this screen's second Toaster", undefined, { stack: TOP_STACK })}>
+            Send to the Top Stack
+          </Button>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
             Card and Type
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            This app&apos;s Toaster (in Providers.tsx) passes a Card that draws each toast on auto-paper&apos;s BlurView, so toasts frost like Dialog and Menu while the theme&apos;s blur is on, and labelStyle/captionStyle from the theme&apos;s bodyMedium/bodySmall, so a fontFamily set on auto-paper&apos;s Provider reaches toasts too. Toggle blur and fire one over this text to compare.
+            This app&apos;s Toaster (ThemedToaster, which Providers.tsx mounts) passes a Card that draws each toast on auto-paper&apos;s BlurView, so toasts frost like Dialog and Menu while the theme&apos;s blur is on, and labelStyle/captionStyle from the theme&apos;s bodyMedium/bodySmall, so a fontFamily set on auto-paper&apos;s Provider reaches toasts too. Toggle blur and fire one over this text to compare.
           </Text>
           <View style={styles.settingRow}>
             <Text variant='bodyMedium'>Blur enabled</Text>
@@ -157,6 +212,9 @@ const ToasterDemo = () => {
           </View>
         </ScrollView>
       </ScrollViewProvider>
+      {/* The top stack's Toaster: no clear or history control (the main one has both), and no
+          keyboard lift, which only applies to a bottom stack. */}
+      <ThemedToaster clearButton={null} historyButton={null} keyboardAware={false} position='top' stack={TOP_STACK} />
     </View>
   )
 }

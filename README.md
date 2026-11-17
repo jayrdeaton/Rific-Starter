@@ -2,7 +2,7 @@
 
 A lean, production-ready Expo starter with file-based routing, Redux, theming, and a curated set of `@rific` packages pre-wired.
 
-**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound starts off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers. Pinch-to-zoom needs a touch screen.
+**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound and music start off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers. Pinch-to-zoom needs a touch screen.
 
 ## Stack
 
@@ -42,7 +42,7 @@ export { safeBack };
 
 ### `@rific/auto-paper`
 
-Adaptive `react-native-paper` theming. Derives a full triadic Material 3 palette from a single seed color and wires it to system / light / dark appearance automatically. Also carries fixed `success`/`warning`/`danger` semantic color roles (each with `on*`/`*Container` variants) alongside MD3's built-in `error`, and a typed `useAutoPaperTheme()` hook for reading them with full autocomplete. Bridged to Redux in [`Theme.tsx`](src/components/Theme.tsx) for persistence, with `useThemeBridgeProps` building the Provider's `initialValue`/`onChange`/`onReady` props. `expoBlur` injects `expo-blur`, so `BlurView` (and every `blur: true` surface built on it) renders real frosted glass; without it, it silently renders its solid fallback. `maskedView` injects `@react-native-masked-view/masked-view`, so `FadingScrollView` fades its content out at an edge while there is more to scroll past it (the auto-paper demo's scrolling dialog); without it, it scrolls with no fade on iOS and Android (web needs nothing).
+Adaptive `react-native-paper` theming. Derives a full triadic Material 3 palette from a single seed color and wires it to system / light / dark appearance automatically. Also carries fixed `success`/`warning`/`danger` semantic color roles (each with `on*`/`*Container` variants) alongside MD3's built-in `error`, and a typed `useAutoPaperTheme()` hook for reading them with full autocomplete. Bridged to Redux in [`Theme.tsx`](src/components/Theme.tsx) for persistence, with `useThemeBridgeProps` building the Provider's `initialValue`/`onChange`/`onReady` props. `expoBlur` injects `expo-blur`, so `BlurView` (and every `blur: true` surface built on it) renders real frosted glass; without it, it silently renders its solid fallback. `maskedView` injects `@react-native-masked-view/masked-view`, so `FadingScrollView` fades its content out at an edge while there is more to scroll past it (the auto-paper demo's scrolling dialog); without it, it scrolls with no fade on iOS and Android (web needs nothing). `paletteTone` tones primary, secondary and tertiary after the harmony, given the appearance: [`Theme.tsx`](src/components/Theme.tsx) passes auto-paper's `getChalkboardColor` (deeper marker colors in light mode, pastel chalk in dark) while the app's own `chalkboard` setting is on, and nothing otherwise, so the palette starts untoned. The auto-paper demo's Palette Tone switch sets it and previews the seed's palette both ways; the same demo shows `ColorPicker`'s `size={40}` sharing a row with `AppearancePicker`, and `getContrastRatio` under each palette chip.
 
 `statusBar={false}` turns off auto-paper's own React Native `StatusBar`: the status bar is styled per screen instead, by the root Stack's `statusBarStyle` screen option in [`_layout.tsx`](src/app/_layout.tsx), which follows the theme. An app linked against the iOS 27 SDK can't set the status bar app-wide, which is the only thing React Native's `StatusBar` does on iOS, so per-screen options are the way to style it there. They need `UIViewControllerBasedStatusBarAppearance` on (set in [app.json](app.json)), and with that key on, a mounted `StatusBar` logs an error. In a development (dev-client) build on iOS the bar keeps the system's style, since expo-dev-launcher's own view controller sits above react-native-screens' stack; preview and production builds don't have it.
 
@@ -50,13 +50,15 @@ The same Stack is wrapped in a React Navigation `ThemeProvider` built from the t
 
 ```ts
 import MaskedView from '@react-native-masked-view/masked-view';
-import { Provider, useAutoPaperTheme, useThemeBridgeProps } from '@rific/auto-paper';
+import { getChalkboardColor, Provider, useAutoPaperTheme, useThemeBridgeProps } from '@rific/auto-paper';
 import * as ExpoBlur from 'expo-blur';
 
 // settings/onChange come from Redux, onReady marks the splash gate
 const bridgeProps = useThemeBridgeProps({ initialValue: settings, onChange, onReady });
+const chalkboard = useSelector((state: RootState) => state.settings.chalkboard);
 
-<Provider expoBlur={ExpoBlur} maskedView={MaskedView} statusBar={false} {...bridgeProps}>
+// paletteTone must be referentially stable: a module-level function like getChalkboardColor, or undefined
+<Provider expoBlur={ExpoBlur} maskedView={MaskedView} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
   {children}
 </Provider>
 
@@ -111,29 +113,34 @@ Each panel comes with a swipe-to-dismiss drag handle and an edge-swipe-to-open g
 
 ### `@rific/scroll-view`
 
-Blur-chrome scroll system. Drop-in replacements for `ScrollView`, `FlatList`, and `SectionList` with floating headers/footers, pull-to-search, keyboard awareness, and horizontal paging. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx). `ScrollViewChromeProvider`, mounted above a `Tabs` navigator, makes an app's own tab bar and each screen's footer hide and reveal with scroll as one piece: see [`demos/scroll-view-chrome/_layout.tsx`](src/app/demos/scroll-view-chrome/_layout.tsx).
+Blur-chrome scroll system. Drop-in replacements for `ScrollView`, `FlatList`, and `SectionList` with floating headers/footers, pull-to-search, keyboard awareness, and horizontal paging. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx). A list given `onRefresh` pulls to refresh in the theme's colors (the arrow and iOS spinner in `primary`, Android's disk a raised surface instead of React Native's white one), with nothing to wire; the same `RefreshControl` is exported for a list the package doesn't wrap, and a list with no `onRefresh` can't be pulled on Android. `ScrollViewChromeProvider`, mounted above a `Tabs` navigator, makes an app's own tab bar and each screen's footer hide and reveal with scroll as one piece: see [`demos/scroll-view-chrome/_layout.tsx`](src/app/demos/scroll-view-chrome/_layout.tsx).
 
 ```ts
 import { FlatList, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view';
 
 <ScrollViewProvider>
   <ScrollViewHeader title="My Screen" />
-  <FlatList data={items} renderItem={renderItem} keyExtractor={keyExtractor} />
+  <FlatList data={items} renderItem={renderItem} keyExtractor={keyExtractor} onRefresh={refresh} />
 </ScrollViewProvider>
+
+// a list the package doesn't wrap
+import { RefreshControl } from '@rific/scroll-view';
+<FlashList data={items} renderItem={renderItem} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />} />
 ```
 
 ---
 
 ### `@rific/feedback-press`
 
-Haptic and sound feedback wrappers for `react-native-paper` and built-in pressable components. Drop-in replacements that fire a `selection` haptic (and, optionally, a sound) on touch-down and `notification` feedback on long press, covering `Button`, `IconButton`, `TouchableRipple`, `Card`, `Chip`, `AppbarBackAction`, `AppbarAction`, `FAB`, `Checkbox`, `Switch`, `SegmentedButtons`, plus the native `Pressable`/`TouchableOpacity`/`TouchableHighlight`. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx)'s `FeedbackBridge`, so both the haptics and sound toggles persist; the app-wide sound config is [`useProviderSounds()`](src/hooks/sounds/useDefaultSounds.ts) (a click for `selection`, a pop for `notification`). Sound defaults to off in dev builds and on in production. `paper={RNPaper}` makes the wrappers render as real Paper components; omit it and they render a plain-RN fallback. `hitSlop` works on its `IconButton`, `AppbarAction` and `AppbarBackAction`, where Paper's own clipping Surface swallows it. See [`demos/feedback-press.tsx`](src/app/demos/feedback-press.tsx) for the Paper wrappers in action plus a sound sampler.
+Haptic and sound feedback wrappers for `react-native-paper` and built-in pressable components. Drop-in replacements that fire a `selection` haptic (and, optionally, a sound) on touch-down and `notification` feedback on long press, covering `Button`, `IconButton`, `TouchableRipple`, `Card`, `Chip`, `AppbarBackAction`, `AppbarAction`, `FAB`, `Checkbox`, `Switch`, `SegmentedButtons`, plus the native `Pressable`/`TouchableOpacity`/`TouchableHighlight`. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx)'s `FeedbackBridge`, so the haptics, sound and music toggles all persist; the app-wide sound config is [`useProviderSounds()`](src/hooks/sounds/useDefaultSounds.ts) (a click for `selection`, a pop for `notification`). Sound and music default to off in dev builds and on in production (and start off on web). Music is its own setting, apart from Sound: `useMusic` (from `@rific/feedback-press/audio`) loops a track while it's on, fading on every change of volume, so two tracks each at 0 while the other plays crossfade. `paper={RNPaper}` makes the wrappers render as real Paper components; omit it and they render a plain-RN fallback. `hitSlop` works on its `IconButton`, `AppbarAction` and `AppbarBackAction`, where Paper's own clipping Surface swallows it. See [`demos/feedback-press.tsx`](src/app/demos/feedback-press.tsx) for the Paper wrappers in action, a sound sampler with a volume and a rate per play (`PlayOptions`), two music tracks to crossfade, and an engine that revs while you hold a button (`useGatedLoopingAudio`). The music and the engine are synthesized by [`scripts/build-loops.mjs`](scripts/build-loops.mjs) (`node scripts/build-loops.mjs`).
 
 ```tsx
 import { Button, FeedbackPressProvider, useFeedbackBridgeProps } from '@rific/feedback-press';
+import { useMusic } from '@rific/feedback-press/audio';
 import * as RNPaper from 'react-native-paper';
 
-// once, near the app root
-const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange, sound: soundConfig });
+// once, near the app root: haptic, sound and music each come from their own Redux slice
+const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange, musicInitialValue: music, onMusicChange, sound: soundConfig });
 
 <FeedbackPressProvider paper={RNPaper} {...bridgeProps}>
   {children}
@@ -141,38 +148,46 @@ const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, sou
 
 // anywhere else, same props as Paper's own Button
 <Button mode="contained" onPress={handlePress}>Submit</Button>
+
+// a screen's music: silent while the Music setting is off
+useMusic(require('../../assets/sounds/music-calm.wav'), playing ? 0.4 : 0);
 ```
 
 ---
 
 ### `@rific/toaster`
 
-Stacking, animated toast notifications with a history stack and swipe-to-dismiss. Includes a provider and a `useToast` hook. `haptics` and `paper` are optional injections: a light haptic tick on the stack controls, and Paper components instead of the plain-RN fallback UI. This app also swaps the history view's default Modal for a `@rific/drawer` bottom sheet (`HistoryDrawerContainer` in [`Providers.tsx`](src/components/Providers.tsx)), and renders a `Portal.Host` just inside `ToastProvider` so dialogs and menus (which render through a portal) can call `useToast()` too. Its `ThemedToaster` draws each toast on auto-paper's `BlurView` (a custom `Card`), so toasts frost like `Dialog` and `Menu` while the theme's blur is on, and sets `labelStyle`/`captionStyle` from the theme's `bodyMedium`/`bodySmall`, so a `fontFamily` set on auto-paper's `Provider` reaches toasts too.
+Stacking, animated toast notifications with a history stack and swipe-to-dismiss. Includes a provider and a `useToast` hook. `paper` is an optional injection, for Paper components instead of the plain-RN fallback UI. `pressable` draws every press the toaster makes (a pressable toast's card, its history row) through a component of the app's own: this app passes feedback-press's `Pressable`, and puts feedback-press's `Chip` and `IconButton` in the `paper` it injects for the history and clear chips and the history list's buttons, so every toaster press clicks and buzzes and honors the haptics and sound switches. That replaces the toaster's own expo-haptics tick, so there's no `haptics` prop. This app also swaps the history view's default Modal for a `@rific/drawer` bottom sheet (`HistoryDrawerContainer` in [`Providers.tsx`](src/components/Providers.tsx)), and renders a `Portal.Host` just inside `ToastProvider` so dialogs and menus (which render through a portal) can call `useToast()` too. [`ThemedToaster`](src/components/ThemedToaster.tsx) draws each toast on auto-paper's `BlurView` (a custom `Card`), so toasts frost like `Dialog` and `Menu` while the theme's blur is on, and sets `labelStyle`/`captionStyle` from the theme's `bodyMedium`/`bodySmall`, so a `fontFamily` set on auto-paper's `Provider` reaches toasts too. Each toast can carry overrides: `onPress` makes it a button (a tap calls it and dismisses it), `leading` draws a node of your own (an avatar) in place of its icon, `duration` gives it its own time (`Infinity` keeps it until it's dismissed), and `stack` sends it to a second `<Toaster stack>`. The toaster demo shows each, mounting a second `ThemedToaster` at the top for its own stack.
 
 ```tsx
 import { BlurView, useAutoPaperTheme, useBlur } from '@rific/auto-paper';
-import { type ToastCardProps, Toaster, ToastProvider, useToast } from '@rific/toaster';
-import * as Haptics from 'expo-haptics';
+import { Chip, IconButton, Pressable } from '@rific/feedback-press';
+import { type ToastCardProps, Toaster, type ToasterProps, ToastProvider, useToast } from '@rific/toaster';
 import * as RNPaper from 'react-native-paper';
 
 const ToastCard = ({ children, style }: ToastCardProps) => (
   <BlurView blur={useBlur()} elevation={1} style={[style, { overflow: 'hidden' }]}>{children}</BlurView>
 );
 
-const ThemedToaster = () => {
+const ThemedToaster = (props: ToasterProps) => {
   const { fonts } = useAutoPaperTheme();
-  return <Toaster Card={ToastCard} captionStyle={fonts.bodySmall} labelStyle={fonts.bodyMedium} />;
+  return <Toaster Card={ToastCard} captionStyle={fonts.bodySmall} labelStyle={fonts.bodyMedium} {...props} />;
 };
 
-// Wrap your app
-<ToastProvider haptics={Haptics} paper={RNPaper}>
+// at module level, so ToastProvider gets the same object every render
+const toastPaper = { ...RNPaper, Chip, IconButton };
+
+// Wrap your app (inside FeedbackPressProvider, which feedback-press's Pressable reads)
+<ToastProvider paper={toastPaper} pressable={Pressable}>
   {children}
   <ThemedToaster />
 </ToastProvider>
 
 // Trigger anywhere
-const { success } = useToast();
+const { info, success } = useToast();
 success('Saved!');
+info('Sam shared a demo', 'Tap to open Gestures', undefined, { leading: <Avatar.Text label="S" size={24} />, onPress: () => router.push('/demos/gestures') });
+info('This one stays', 'Tap it or swipe it away', undefined, { duration: Infinity, onPress: dismissNotice });
 ```
 
 ---
@@ -373,7 +388,7 @@ src/
   app/            # expo-router file-based routes (+not-found.tsx for unmatched URLs)
     demos/        # example screens for each included @rific package
     packages/     # example screens for each optional @rific package
-  components/     # shared UI components (Providers, Theme, WebNote, a demo screen shared by two routes)
+  components/     # shared UI components (Providers, Theme, ThemedToaster, WebNote, a demo screen shared by two routes)
   constants/      # app-wide constants (incl. release.ts's otaVersion)
   hooks/          # custom hooks, incl. sounds/ packs for @rific/feedback-press
   redux/          # store, slices, persistor
@@ -381,6 +396,8 @@ src/
   utils/          # splash gate, navigation (safeBack), web haptics check, web width cap, and other helpers
   __tests__/      # Jest test suite
   __mocks__/      # Jest mocks for native/Expo modules, picked up automatically
+scripts/
+  build-loops.mjs # synthesizes the feedback-press demo's music and engine loops into assets/sounds
 ```
 
 ---

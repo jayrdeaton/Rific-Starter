@@ -6,6 +6,10 @@ describe('settingsSlice', () => {
       expect(settingsReducer(undefined, { type: '@@INIT' }).debug).toBe(false)
     })
 
+    it('sets chalkboard to false, so the palette starts untoned', () => {
+      expect(settingsReducer(undefined, { type: '@@INIT' }).chalkboard).toBe(false)
+    })
+
     it('matches defaultSettingsState', () => {
       expect(settingsReducer(undefined, { type: '@@INIT' })).toEqual(defaultSettingsState)
     })
@@ -18,20 +22,27 @@ describe('settingsSlice', () => {
     })
 
     it('sets debug back to false', () => {
-      const modified: SettingsState = { debug: true }
+      const modified: SettingsState = { ...defaultSettingsState, debug: true }
       const state = settingsReducer(modified, settingsActions.setDebug(false))
       expect(state.debug).toBe(false)
     })
   })
 
+  describe('setChalkboard', () => {
+    it('turns the chalkboard tone on and leaves debug alone', () => {
+      const state = settingsReducer(defaultSettingsState, settingsActions.setChalkboard(true))
+      expect(state).toEqual({ ...defaultSettingsState, chalkboard: true })
+    })
+  })
+
   describe('initialize', () => {
     it('replaces the whole slice', () => {
-      const state = settingsReducer(defaultSettingsState, settingsActions.initialize({ debug: true }))
-      expect(state).toEqual({ debug: true })
+      const state = settingsReducer(defaultSettingsState, settingsActions.initialize({ chalkboard: true, debug: true }))
+      expect(state).toEqual({ chalkboard: true, debug: true })
     })
 
     it('resets to defaults when given defaultSettingsState', () => {
-      const modified: SettingsState = { debug: true }
+      const modified: SettingsState = { chalkboard: true, debug: true }
       const state = settingsReducer(modified, settingsActions.initialize(defaultSettingsState))
       expect(state).toEqual(defaultSettingsState)
     })
@@ -46,6 +57,12 @@ describe('settingsSlice', () => {
     it('keeps the persisted values it does find', () => {
       const state = settingsReducer(undefined, { type: 'persist/REHYDRATE', payload: { settings: { debug: true } } } as never)
       expect(state.debug).toBe(true)
+    })
+
+    // A blob persisted before chalkboard existed comes back with it at its default, not undefined
+    it('backfills chalkboard for a blob that only has debug', () => {
+      const state = settingsReducer(undefined, { type: 'persist/REHYDRATE', payload: { settings: { debug: true } } } as never)
+      expect(state).toEqual({ chalkboard: false, debug: true })
     })
 
     // redux-persist's default autoMergeLevel1 only hard-replaces a slice the reducer left untouched

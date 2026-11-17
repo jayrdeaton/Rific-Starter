@@ -4,7 +4,7 @@ import { Text } from 'react-native'
 import { Provider as ReduxProvider } from 'react-redux'
 
 import { Theme } from '../../components/Theme'
-import settingsReducer from '../../redux/settingsSlice'
+import settingsReducer, { settingsActions } from '../../redux/settingsSlice'
 import { markSplashReady, useSplashReady } from '../../utils/splashGate'
 
 jest.mock('../../utils/splashGate', () => ({
@@ -19,6 +19,7 @@ jest.mock('../../utils/splashGate', () => ({
 // Keep provider spy in module scope so the factory closure can reference it.
 const mockProviderCalls: unknown[] = []
 jest.mock('@rific/auto-paper', () => ({
+  getChalkboardColor: (color: string) => color,
   Provider: (props: any) => {
     mockProviderCalls.push(props)
     return props.children
@@ -90,6 +91,23 @@ describe('Theme', () => {
       </ReduxProvider>
     )
     expect(mockProviderCalls[0]).toEqual(expect.objectContaining({ maskedView: expect.anything(), statusBar: false }))
+  })
+
+  it('tones the palette with getChalkboardColor only while the chalkboard setting is on', async () => {
+    const { getChalkboardColor } = jest.requireMock('@rific/auto-paper')
+    const store = makeStore()
+    await render(
+      <ReduxProvider store={store}>
+        <Theme>
+          <Text>child</Text>
+        </Theme>
+      </ReduxProvider>
+    )
+    expect((mockProviderCalls.at(-1) as any).paletteTone).toBeUndefined()
+    await act(async () => {
+      store.dispatch(settingsActions.setChalkboard(true))
+    })
+    expect((mockProviderCalls.at(-1) as any).paletteTone).toBe(getChalkboardColor)
   })
 
   it('passes an onReady callback to auto-paper Provider', async () => {

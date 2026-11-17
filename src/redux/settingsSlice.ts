@@ -1,10 +1,15 @@
 import { createSettingsSlice } from '@rific/core'
 
 export type SettingsState = {
+  // Tones the theme's palette with auto-paper's getChalkboardColor (Theme.tsx passes it to
+  // Provider's paletteTone): marker colors in light mode, chalk in dark. The auto-paper demo's
+  // Palette Tone switch sets it.
+  chalkboard: boolean
   debug: boolean
 }
 
 export const defaultSettingsState: SettingsState = {
+  chalkboard: false,
   debug: false
 }
 

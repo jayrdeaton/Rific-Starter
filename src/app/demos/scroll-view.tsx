@@ -194,6 +194,14 @@ const ScrollViewDemo = () => {
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
+            Pull to Refresh
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            Give a list onRefresh and its pull-to-refresh draws in the theme: the arrow and the iOS spinner in primary, Android&apos;s disk a raised surface instead of React Native&apos;s white one. Pull down on the Flat List, Custom List or Flash List examples below, which each refresh for 3 seconds. The same RefreshControl is exported for a list this package doesn&apos;t wrap. A list with no onRefresh can&apos;t be pulled on Android at all. Native only: browsers have no pull-to-refresh.
+          </Text>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
             Flat List
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
