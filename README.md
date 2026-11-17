@@ -46,6 +46,8 @@ Adaptive `react-native-paper` theming. Derives a full triadic Material 3 palette
 
 `statusBar={false}` turns off auto-paper's own React Native `StatusBar`: the status bar is styled per screen instead, by the root Stack's `statusBarStyle` screen option in [`_layout.tsx`](src/app/_layout.tsx), which follows the theme. An app linked against the iOS 27 SDK can't set the status bar app-wide, which is the only thing React Native's `StatusBar` does on iOS, so per-screen options are the way to style it there. They need `UIViewControllerBasedStatusBarAppearance` on (set in [app.json](app.json)), and with that key on, a mounted `StatusBar` logs an error. In a development (dev-client) build on iOS the bar keeps the system's style, since expo-dev-launcher's own view controller sits above react-native-screens' stack; preview and production builds don't have it.
 
+The same Stack is wrapped in a React Navigation `ThemeProvider` built from the theme: `DarkTheme` or `DefaultTheme` to match the app's mode, with `colors.background` swapped for the theme's own. expo-router hands React Navigation no theme otherwise, and native-stack paints `DefaultTheme`'s light grey behind every screen, which showed in a sliding screen's rounded corners on every push and pop.
+
 ```ts
 import MaskedView from '@react-native-masked-view/masked-view';
 import { Provider, useAutoPaperTheme, useThemeBridgeProps } from '@rific/auto-paper';
@@ -58,10 +60,18 @@ const bridgeProps = useThemeBridgeProps({ initialValue: settings, onChange, onRe
   {children}
 </Provider>
 
-// _layout.tsx, inside the Provider
-const { dark } = useAutoPaperTheme();
-<Stack screenOptions={{ headerShown: false, statusBarStyle: dark ? 'light' : 'dark' }} />
+// _layout.tsx, inside the Provider (DarkTheme, DefaultTheme and ThemeProvider come from expo-router)
+const { colors, dark } = useAutoPaperTheme();
+const navigationTheme = useMemo(() => {
+  const base = dark ? DarkTheme : DefaultTheme;
+  return { ...base, colors: { ...base.colors, background: colors.background } };
+}, [dark, colors.background]);
 
+<ThemeProvider value={navigationTheme}>
+  <Stack screenOptions={{ headerShown: false, statusBarStyle: dark ? 'light' : 'dark' }} />
+</ThemeProvider>
+
+// any other component: the semantic roles, typed
 const { colors } = useAutoPaperTheme();
 <Text style={{ color: colors.warning }}>Check your connection</Text>
 ```
@@ -169,11 +179,14 @@ success('Saved!');
 
 ### `@rific/updater`
 
-OTA update hook for Expo apps. Checks for updates on launch and on every foreground resume, prompting to restart as soon as one's found: pass `autoPrompt: false` to stage them silently instead. Also exposes a manual `check()`, plus `onConfirm`/`onInfo`/`onError` callbacks to replace the default `Alert.alert` dialogs. This app calls it from a small `UpdateChecker` inside `ToastProvider` in [`Providers.tsx`](src/components/Providers.tsx), so `onError` (in practice a failed confirm/reload during the auto-prompt, since `UpdateChecker` never calls `check()`) shows an error toast instead of an `Alert`. Failed background checks stay silent.
+OTA update hook for Expo apps. Checks for updates on launch and on every foreground resume, prompting to restart as soon as one's found: pass `autoPrompt: false` to stage them silently instead. Also exposes a manual `check()`, plus `onConfirm`/`onInfo`/`onError` callbacks to replace the default `Alert.alert` dialogs. This app calls it from a small `UpdateChecker` inside `ToastProvider` in [`Providers.tsx`](src/components/Providers.tsx), so `onError` (in practice a failed confirm/reload during the auto-prompt, since `UpdateChecker` never calls `check()`) shows an error toast instead of an `Alert`. Failed background checks stay silent. When the user says yes, the app restarts into the update behind its splash rather than expo-updates' white loading screen: [`_layout.tsx`](src/app/_layout.tsx) hands `setReloadSplash` the same light and dark splash images app.json gives the `expo-splash-screen` plugin, and the updater reads the colors from app.json itself.
 
 ```tsx
 import { useUpdateErrorToast } from '@rific/toaster';
-import { useUpdater } from '@rific/updater';
+import { setReloadSplash, useUpdater } from '@rific/updater';
+
+// _layout.tsx, at module scope next to SplashScreen.preventAutoHideAsync()
+setReloadSplash({ image: require('../../assets/images/splash-light.png'), darkImage: require('../../assets/images/splash-dark.png') });
 
 // background polling is automatic; rendered inside ToastProvider, since useUpdateErrorToast needs its context
 const UpdateChecker = () => {
