@@ -409,6 +409,7 @@ scripts/
 - **EAS project**: `extra.eas.projectId` and `updates.url` (`https://u.expo.dev/<projectId>`) in [app.json](app.json) both point at this starter's EAS project. Delete both, then run `eas init` (creates or links your own project and writes `extra.eas.projectId`) and `eas update:configure` (writes the matching `updates.url`)
 - **Web deploy**: `.vercel/` is gitignored, so a new app starts unlinked. Create its own Vercel project (`vercel link`), then set the three `VERCEL_*` secrets on its repo; the org and project IDs are in `.vercel/project.json`. Delete [deploy.yml](.github/workflows/deploy.yml) and [vercel.json](vercel.json) if the app has no web build
 - **Theme seed color**: defaults to `#6750a4`; override by swapping `themeReducer` for `createThemeReducer({ color: '...' })` from `@rific/auto-paper` in [redux/store.ts](src/redux/store.ts)
+- **Hardware features on Google Play**: [plugins/withOptionalFeatures.js](plugins/withOptionalFeatures.js) declares `android.hardware.screen.portrait` not required. Play reads app.json's `"orientation": "portrait"` as a required portrait screen and keeps devices without one (some Chromebooks and desktops, Google Play Games on PC, Android XR) from installing the app, which Play Console flags before review. Add any other feature Play flags to its list. Drop the plugin if the app isn't portrait-locked
 
 ## License
 
