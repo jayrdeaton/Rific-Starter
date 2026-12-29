@@ -1,4 +1,4 @@
-# Expo Starter
+# Rific Starter
 
 A lean, production-ready Expo starter with file-based routing, Redux, theming, and a curated set of `@rific` packages pre-wired.
 
@@ -292,8 +292,8 @@ Names every async condition this app's first screen depends on and holds the spl
 ```ts
 import { createGate } from '@rific/splash-gate';
 
-// utils/splashGate.ts, created once, at module scope
-export const { markReady: markSplashReady, useReady: useSplashReady, pendingGates: pendingSplashGates, Gate: SplashGate } = createGate(['theme', 'fonts'] as const);
+// utils/splashGate.ts, created once, at module scope. ceilingMs: the longest the splash waits for a gate that never reports
+export const { markReady: markSplashReady, useReady: useSplashReady, pendingGates: pendingSplashGates, Gate: SplashGate } = createGate(['theme', 'fonts'] as const, { ceilingMs: SPLASH_CEILING_MS });
 
 // Theme.tsx
 const [fontsLoaded, fontError] = useFonts(MaterialCommunityIcons.font);
@@ -325,6 +325,8 @@ These are not included by default but are built to work seamlessly with this sta
 ---
 
 ## Getting Started
+
+This repo is a GitHub template: **Use this template** copies it, then change the names under [Configuration](#configuration). For a game, start from [Tastic-Starter](https://github.com/jayrdeaton/Tastic-Starter) instead, built on the `@tastic` packages.
 
 `expo-dev-client` is installed, so the dev server opens a development build of this app, not Expo Go. Build and install one first, and again after any native change:
 

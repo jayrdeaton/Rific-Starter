@@ -13,4 +13,10 @@ import { createGate } from '@rific/splash-gate'
 // current providers have that shape (PersistGate already blocks every child below it until
 // Redux's persisted state has rehydrated, so `settings` is already correct the first time
 // Theme.tsx renders), so nothing here uses it yet.
-export const { markReady: markSplashReady, useReady: useSplashReady, pendingGates: pendingSplashGates, Gate: SplashGate } = createGate(['theme', 'fonts'] as const)
+
+// The longest the splash waits. Past it the splash goes anyway, with a warning naming the gates
+// still waiting, so one that never reports can't hold the app on its splash for good. Well past
+// any real launch, so it never cuts a slow one short (the same 10 s as @tastic/shell's).
+export const SPLASH_CEILING_MS = 10000
+
+export const { markReady: markSplashReady, useReady: useSplashReady, pendingGates: pendingSplashGates, Gate: SplashGate } = createGate(['theme', 'fonts'] as const, { ceilingMs: SPLASH_CEILING_MS })

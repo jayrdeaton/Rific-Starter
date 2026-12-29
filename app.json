@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Expo Starter",
+    "name": "Rific Starter",
     "slug": "ExpoStarter",
     "version": "0.3.0",
     "scheme": "app",
-    "description": "An Expo starter project",
+    "description": "An Expo starter with the @rific packages wired in",
     "orientation": "portrait",
     "platforms": [
       "ios",

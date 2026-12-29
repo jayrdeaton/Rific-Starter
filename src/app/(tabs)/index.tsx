@@ -146,7 +146,7 @@ const HomeScreen = () => {
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
       <ScrollViewProvider>
-        <ScrollViewHeader title='Expo Starter' />
+        <ScrollViewHeader title='Rific Starter' />
         <ScrollView contentContainerStyle={styles.container}>
           <Text variant='bodyLarge' style={[styles.intro, { color: theme.colors.onSurfaceVariant }]}>
             A lean, production-ready template with file-based routing, Redux, adaptive theming, and a curated set of @rific packages pre-wired.

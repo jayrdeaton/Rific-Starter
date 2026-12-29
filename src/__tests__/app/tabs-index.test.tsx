@@ -29,9 +29,9 @@ describe('HomeScreen', () => {
     await expect(renderHomeScreen()).resolves.toBeDefined()
   })
 
-  it('displays the Expo Starter header', async () => {
+  it('displays the Rific Starter header', async () => {
     const { getByText } = await renderHomeScreen()
-    expect(getByText('Expo Starter')).toBeTruthy()
+    expect(getByText('Rific Starter')).toBeTruthy()
   })
 
   it('every card button pushes a distinct route, @rific/core first', async () => {

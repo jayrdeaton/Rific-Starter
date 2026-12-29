@@ -1,5 +1,5 @@
 import { AppearancePicker, AutoAppearancePicker, AutoPalettePicker, type AutoPaperTheme, ColorPicker, Dialog, FadingScrollView, getChalkboardColor, getContrastRatio, getTriadicPalette, HarmonyPicker, Menu, PalettePicker, resolveSeedColor, useAutoPaperTheme, useThemeSettings } from '@rific/auto-paper'
-import { Button, Switch } from '@rific/feedback-press'
+import { Button, SegmentedButtons, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -91,11 +91,11 @@ const AutoPaperDemo = () => {
             Appearance
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            ColorPicker&apos;s size={'{40}'} matches AppearancePicker&apos;s height, so the two share a settings row, here with showLabels={'{false}'} so it fits a phone. Below 44 the swatch still takes taps out to 44pt.
+            ColorPicker&apos;s size={'{40}'} matches AppearancePicker&apos;s height, so the two share a settings row, here with showLabels={'{false}'} so it fits a phone. Below 44 the swatch still takes taps out to 44pt. segmentedButtons takes feedback-press&apos;s SegmentedButtons, so picking one clicks and buzzes like the app&apos;s other buttons.
           </Text>
           <View style={styles.appearanceRow}>
             <View style={styles.fill}>
-              <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} showLabels={false} />
+              <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} showLabels={false} segmentedButtons={SegmentedButtons} />
             </View>
             <ColorPicker value={seedColor} onChange={(c) => set({ color: c })} size={40} />
           </View>
@@ -147,7 +147,7 @@ const AutoPaperDemo = () => {
               <Text variant='labelLarge' style={[styles.autoPickerLabel, { color: theme.colors.onSurfaceVariant }]}>
                 Appearance
               </Text>
-              <AutoAppearancePicker />
+              <AutoAppearancePicker segmentedButtons={SegmentedButtons} />
             </View>
             <View style={styles.autoPicker}>
               <Text variant='labelLarge' style={[styles.autoPickerLabel, { color: theme.colors.onSurfaceVariant }]}>
