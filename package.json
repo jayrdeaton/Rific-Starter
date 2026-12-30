@@ -38,7 +38,7 @@
     "@rific/focus-chain": "^0.4.10",
     "@rific/gestures": "^0.1.6",
     "@rific/resizable-input": "^0.5.5",
-    "@rific/review-prompt": "file:.yalc/@rific/review-prompt",
+    "@rific/review-prompt": "^0.1.1",
     "@rific/scroll-view": "^1.2.4",
     "@rific/splash-gate": "^0.3.0",
     "@rific/toaster": "^0.14.1",
