@@ -66,6 +66,13 @@ const INSTALLED: PackageEntry[] = [
     route: '/demos/resizable-input'
   },
   {
+    name: 'review-prompt',
+    label: '@rific/review-prompt',
+    icon: 'star-outline',
+    description: 'Asks for a store rating after a few good moments',
+    route: '/demos/review-prompt'
+  },
+  {
     name: 'scroll-view',
     label: '@rific/scroll-view',
     icon: 'layers-outline',

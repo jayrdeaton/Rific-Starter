@@ -2,7 +2,7 @@
 
 A lean, production-ready Expo starter with file-based routing, Redux, theming, and a curated set of `@rific` packages pre-wired.
 
-**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound and music start off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers. Pinch-to-zoom needs a touch screen.
+**Live demo:** [rific.jaydeaton.com](https://rific.jaydeaton.com), the web build of this app. Each package's demo has its own URL, e.g. [rific.jaydeaton.com/demos/toaster](https://rific.jaydeaton.com/demos/toaster). On web, sound and music start off, screens are capped at 640px wide, and controls that need the iOS or Android app (OTA updates, the keyboard inset, `hitSlop`, the rating prompt) are turned off with a note. Haptics work in Chrome on Android and are turned off in other browsers. Pinch-to-zoom needs a touch screen.
 
 ## Stack
 
@@ -281,6 +281,22 @@ swipe.current?.restore()
 <PinchZoomView style={{ height: 240 }}>
   <Image source={{ uri }} style={{ height: '100%', width: '100%' }} />
 </PinchZoomView>
+```
+
+---
+
+### `@rific/review-prompt`
+
+Asks for a store rating at the right time, through `expo-store-review`. The app reports good moments (a win, a share, a save) and this decides when to bring up the system's own prompt: after three of them, three days after the first open, then never again within 120 days or in the same version. Neither store says whether the prompt appeared. The starter itself never asks: only [`demos/review-prompt.tsx`](src/app/demos/review-prompt.tsx) does, with a button that brings the prompt up right away and the default rules shown counting. It's imported through [`reviewPrompt.ts`](src/utils/reviewPrompt.ts), and does nothing on the web.
+
+```ts
+import { createReviewPrompt } from '@rific/review-prompt'
+
+// once, at module scope, in a file the first screen imports
+export const reviewPrompt = createReviewPrompt()
+
+// when something has just gone well; never behind a "Rate Us" button
+void reviewPrompt.goodMoment()
 ```
 
 ---

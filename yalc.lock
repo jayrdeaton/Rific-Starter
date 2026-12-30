@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "packages": {
+    "@rific/review-prompt": {
+      "signature": "b48871185def40673fbd9eb1f59187d5",
+      "file": true
+    }
+  }
+}
