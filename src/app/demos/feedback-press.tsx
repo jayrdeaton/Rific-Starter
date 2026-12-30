@@ -1,4 +1,4 @@
-import { AppbarAction, Button, Card, Checkbox, Chip, FAB, IconButton, SegmentedButtons, Switch, useHapticSettings, useHoldToRepeat, useHoldToRepeatByKey, useMusicSettings, useSoundSettings, useVibration } from '@rific/feedback-press'
+import { AppbarAction, Button, Card, Checkbox, Chip, FAB, IconButton, SegmentedButtons, SettingsSection, SettingsToggle, Switch, useHapticSettings, useHoldToRepeat, useHoldToRepeatByKey, useMusicSettings, useSoundSettings, useVibration } from '@rific/feedback-press'
 import { type PlayOptions, useGatedLoopingAudio, useMusic } from '@rific/feedback-press/audio'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { NotificationFeedbackType } from 'expo-haptics'
@@ -175,34 +175,26 @@ const FeedbackPressDemo = () => {
           </Text>
 
           <Divider style={styles.divider} />
-          <Text variant='titleMedium' style={styles.sectionLabel}>
-            App Settings
+          <SettingsSection label='App Settings' caption='For the whole app, and kept across restarts.'>
+            <View>
+              <SettingsToggle label='Haptics' caption={hapticsSupported ? 'A tap you can feel on every press' : "This browser can't vibrate"} icon={['vibrate', 'vibrate-off']} value={hapticsSupported && hapticSettings.vibrate} onValueChange={(v) => setHapticSettings({ vibrate: v })} disabled={!hapticsSupported} />
+              <SettingsToggle label='Sound' caption='Clicks, pops and other effects' icon={['volume-high', 'volume-off']} value={soundSettings.enabled} onValueChange={(v) => setSoundSettings({ enabled: v })} />
+              <SettingsToggle label='Music' caption='On its own, apart from Sound' icon={['music-note', 'music-note-off']} value={musicSettings.enabled} onValueChange={(v) => setMusicSettings({ enabled: v })} />
+            </View>
+          </SettingsSection>
+          <Text variant='bodySmall' style={[styles.settingsNote, { color: theme.colors.onSurfaceVariant }]}>
+            Each row is a SettingsToggle, one switch from edge to edge, under a SettingsSection heading. They set what every wrapped component reads from FeedbackPressProvider, which saves them through Redux.
           </Text>
-          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            App-wide switches, not just this screen&apos;s demo toggles below: haptics persists via the same redux-backed FeedbackPressProvider wiring every wrapped component already reads from, and sound and music persist alongside it. All three survive an app restart. Music is its own setting, apart from Sound, so a player can keep the effects and lose the music, or the other way round.
-          </Text>
-          <View style={styles.settingRow}>
-            <Text variant='bodyMedium'>Haptics</Text>
-            <Switch accessibilityLabel='Haptics' value={hapticsSupported && hapticSettings.vibrate} onValueChange={(v) => setHapticSettings({ vibrate: v })} disabled={!hapticsSupported} />
-          </View>
           <WebNote visible={!hapticsSupported} style={styles.hint}>
             Haptics need a phone: the iOS or Android app, or Chrome on Android. This browser can&apos;t vibrate, so the haptic controls on this screen are off.
           </WebNote>
-          <View style={styles.settingRow}>
-            <Text variant='bodyMedium'>Sound</Text>
-            <Switch accessibilityLabel='Sound' value={soundSettings.enabled} onValueChange={(v) => setSoundSettings({ enabled: v })} />
-          </View>
-          <View style={styles.settingRow}>
-            <Text variant='bodyMedium'>Music</Text>
-            <Switch accessibilityLabel='Music' value={musicSettings.enabled} onValueChange={(v) => setMusicSettings({ enabled: v })} />
-          </View>
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
             Haptic Types
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Tap to feel each vibration pattern. These use useVibration&apos;s force* variants, so they fire even with the Haptics switch above off: the Notification Types below respect it.
+            Tap to feel each vibration pattern. These use useVibration&apos;s force* variants, so they fire even with Haptics off above: the Notification Types below respect it.
           </Text>
           <WebNote visible={!hapticsSupported} style={styles.hint}>
             Off in this browser, along with the Notification Types below: it can&apos;t vibrate.
@@ -490,7 +482,7 @@ const styles = StyleSheet.create({
   keyedItem: { alignItems: 'center', gap: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sectionLabel: { marginBottom: 8 },
-  settingRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  settingsNote: { marginBottom: 12, marginTop: 8 },
   slopOutline: { borderStyle: 'dashed', borderWidth: 1, position: 'absolute' },
   slopOutlineExtended: { borderRadius: 20 + SLOP, bottom: ICON_BUTTON_MARGIN - SLOP, left: ICON_BUTTON_MARGIN - SLOP, right: ICON_BUTTON_MARGIN - SLOP, top: ICON_BUTTON_MARGIN - SLOP },
   slopOutlinePlain: { borderRadius: 20, bottom: ICON_BUTTON_MARGIN, left: ICON_BUTTON_MARGIN, right: ICON_BUTTON_MARGIN, top: ICON_BUTTON_MARGIN },

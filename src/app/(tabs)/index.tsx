@@ -118,6 +118,13 @@ const OPTIONAL: PackageEntry[] = [
     route: '/packages/scanner'
   },
   {
+    name: 'sync',
+    label: '@rific/sync',
+    icon: 'database-sync-outline',
+    description: 'Keeps server records in SQLite, and where each sync left off',
+    route: '/packages/sync'
+  },
+  {
     name: 'timer',
     label: '@rific/timer',
     icon: 'timer-outline',

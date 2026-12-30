@@ -132,7 +132,7 @@ import { RefreshControl } from '@rific/scroll-view';
 
 ### `@rific/feedback-press`
 
-Haptic and sound feedback wrappers for `react-native-paper` and built-in pressable components. Drop-in replacements that fire a `selection` haptic (and, optionally, a sound) on touch-down and `notification` feedback on long press, covering `Button`, `IconButton`, `TouchableRipple`, `Card`, `Chip`, `AppbarBackAction`, `AppbarAction`, `FAB`, `Checkbox`, `Switch`, `SegmentedButtons`, plus the native `Pressable`/`TouchableOpacity`/`TouchableHighlight`. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx)'s `FeedbackBridge`, so the haptics, sound and music toggles all persist; the app-wide sound config is [`useProviderSounds()`](src/hooks/sounds/useDefaultSounds.ts) (a click for `selection`, a pop for `notification`). Sound and music default to off in dev builds and on in production (and start off on web). Music is its own setting, apart from Sound: `useMusic` (from `@rific/feedback-press/audio`) loops a track while it's on, fading on every change of volume, so two tracks each at 0 while the other plays crossfade. `paper={RNPaper}` makes the wrappers render as real Paper components; omit it and they render a plain-RN fallback. `hitSlop` works on its `IconButton`, `AppbarAction` and `AppbarBackAction`, where Paper's own clipping Surface swallows it. See [`demos/feedback-press.tsx`](src/app/demos/feedback-press.tsx) for the Paper wrappers in action, a sound sampler with a volume and a rate per play (`PlayOptions`), two music tracks to crossfade, and an engine that revs while you hold a button (`useGatedLoopingAudio`). The music and the engine are synthesized by [`scripts/build-loops.mjs`](scripts/build-loops.mjs) (`node scripts/build-loops.mjs`).
+Haptic and sound feedback wrappers for `react-native-paper` and built-in pressable components. Drop-in replacements that fire a `selection` haptic (and, optionally, a sound) on touch-down and `notification` feedback on long press, covering `Button`, `IconButton`, `TouchableRipple`, `Card`, `Chip`, `AppbarBackAction`, `AppbarAction`, `FAB`, `Checkbox`, `Switch`, `SegmentedButtons`, plus the native `Pressable`/`TouchableOpacity`/`TouchableHighlight`. Bridged to Redux in [`Providers.tsx`](src/components/Providers.tsx)'s `FeedbackBridge`, so the haptics, sound and music toggles all persist; the app-wide sound config is [`useProviderSounds()`](src/hooks/sounds/useDefaultSounds.ts) (a click for `selection`, a pop for `notification`). Sound and music default to off in dev builds and on in production (and start off on web). Music is its own setting, apart from Sound: `useMusic` (from `@rific/feedback-press/audio`) loops a track while it's on, fading on every change of volume, so two tracks each at 0 while the other plays crossfade. `paper={RNPaper}` makes the wrappers render as real Paper components; omit it and they render a plain-RN fallback. `hitSlop` works on its `IconButton`, `AppbarAction` and `AppbarBackAction`, where Paper's own clipping Surface swallows it. `SettingsToggle` and `SettingsSection` are ready-made settings rows: a full-width on/off row with an icon that fills while it's on, and a small heading to group rows under. Give their parent at least 12pt of side padding. See [`demos/feedback-press.tsx`](src/app/demos/feedback-press.tsx) for the Paper wrappers in action, the app's haptics, sound and music settings as `SettingsToggle` rows, a sound sampler with a volume and a rate per play (`PlayOptions`), two music tracks to crossfade, and an engine that revs while you hold a button (`useGatedLoopingAudio`). The music and the engine are synthesized by [`scripts/build-loops.mjs`](scripts/build-loops.mjs) (`node scripts/build-loops.mjs`).
 
 ```tsx
 import { Button, FeedbackPressProvider, useFeedbackBridgeProps } from '@rific/feedback-press';
@@ -148,6 +148,11 @@ const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, sou
 
 // anywhere else, same props as Paper's own Button
 <Button mode="contained" onPress={handlePress}>Submit</Button>
+
+// a settings screen's row (SettingsSection and SettingsToggle come from '@rific/feedback-press')
+<SettingsSection label="Feedback">
+  <SettingsToggle label="Sound" caption="Clicks and pops" icon={['volume-high', 'volume-off']} value={enabled} onValueChange={setEnabled} />
+</SettingsSection>
 
 // a screen's music: silent while the Music setting is off
 useMusic(require('../../assets/sounds/music-calm.wav'), playing ? 0.4 : 0);
@@ -336,6 +341,7 @@ These are not included by default but are built to work seamlessly with this sta
 |---|---|
 | `@rific/heatmap` | GitHub-style activity heatmap with SVG rendering and customizable cell modes |
 | `@rific/scanner` | Full-screen barcode scanner with animated overlays, pinch zoom, timeout ring, and scan tracking |
+| `@rific/sync` | Keeps server records in SQLite with `expo-sqlite`: makes the tables, writes and removes records, and remembers where each sync left off |
 | `@rific/timer` | Animated SVG progress ring timer |
 
 ---

@@ -106,7 +106,8 @@ const ReviewPromptDemo = () => {
   const daysSinceAsked = stored?.askedAt === undefined ? null : daysSince(stored.askedAt)
   const askedThisVersion = stored?.askedVersion === VERSION
   const rules = [
-    { title: 'Three Good Moments', description: `${moments} of ${MIN_MOMENTS}`, met: moments >= MIN_MOMENTS },
+    { title: 'On iPhone, iPad or Android', description: isWeb ? 'Not in a browser' : 'This is the app', met: !isWeb },
+    { title: 'Three Good Moments', description: `${moments} of ${MIN_MOMENTS}`, met: moments >= MIN_MOMENTS, moments: true },
     { title: 'Three Days Since First Open', description: `${days} of ${MIN_DAYS}`, met: days >= MIN_DAYS },
     { title: 'Once per Version', description: askedThisVersion ? `Already asked in ${VERSION}` : `Not asked in ${VERSION} yet`, met: !askedThisVersion },
     { title: '120 Days Between Asks', description: daysSinceAsked === null ? 'Never asked' : `${daysSinceAsked} of ${MIN_DAYS_BETWEEN}`, met: daysSinceAsked === null || daysSinceAsked >= MIN_DAYS_BETWEEN }
@@ -114,8 +115,8 @@ const ReviewPromptDemo = () => {
 
   // The next good moment counts itself, so it's the one that asks from two on. Without this line, every rule could be
   // checked with nothing on screen, and it looked broken: only a good moment ever brings the prompt up.
-  const nextAsks = moments + 1 >= MIN_MOMENTS && rules.slice(1).every((rule) => rule.met)
-  const caption = unavailable ? UNAVAILABLE : askedThisVersion ? 'Asked. Not again until a newer version, at least 120 days on. Start Over to try again.' : nextAsks ? 'The next good moment brings up the prompt.' : 'The next good moment just counts.'
+  const nextAsks = moments + 1 >= MIN_MOMENTS && rules.every((rule) => rule.met || rule.moments)
+  const caption = isWeb ? 'Nothing counts in a browser, so the prompt never comes up.' : unavailable ? UNAVAILABLE : askedThisVersion ? 'Asked. Not again until a newer version, at least 120 days on. Start Over to try again.' : nextAsks ? 'The next good moment brings up the prompt.' : 'The next good moment just counts.'
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
