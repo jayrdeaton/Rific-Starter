@@ -7,7 +7,7 @@ From the 2026-12-30 audit of the `@rific` and `@tastic` packages. `../React-Nati
 - **`@rific/dialogs`** (new dependency): a demo at `/demos/dialogs`, with a confirm dialog and the Settings page. Its README links to it as the other packages' do.
 - **`@rific/updater/toast`:** `useUpdateErrorToast` comes from there now, in `src/components/Providers.tsx` and `src/app/demos/updater.tsx`. Show `UpdateToast` in the demo.
 - **`@rific/core`:** its demo gains the touch check and the size hooks.
-- **`@rific/skia-web`:** an info page under Optional Packages, like scanner's, since Skia isn't installed here. Scanner's page says it needs `@rific/timer`.
+- **`@rific/skia`:** an info page under Optional Packages, like scanner's, since Skia isn't installed here. Scanner's page says it needs `@rific/timer`.
 - **README and `.claude/CLAUDE.md`:** a section for dialogs, the sections for core, toaster and updater (the example at line 216 imports `useUpdateErrorToast` from toaster), and the Optional table (skia-web, scanner).
 
 ## Expo SDK 58 follow-ups (2026-10-18)

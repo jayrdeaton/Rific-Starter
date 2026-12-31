@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import MaskedView from '@react-native-masked-view/masked-view'
 import { getChalkboardColor, Provider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { FadingScrollConfigProvider } from '@rific/scroll-view/fading'
 import * as ExpoBlur from 'expo-blur'
 import { useFonts } from 'expo-font'
 import { type ReactNode, useCallback } from 'react'
@@ -38,13 +39,13 @@ export const Theme = ({ children }: ThemeProps) => {
   // _layout.tsx), never by React Native's StatusBar. An app linked against the iOS 27 SDK can't set
   // the status bar app-wide, which is the only thing that component does on iOS, and with
   // UIViewControllerBasedStatusBarAppearance on (app.json) a mounted StatusBar logs an error.
-  // maskedView is what lets FadingScrollView fade its content at the edges on iOS and Android
-  // (without it, it just scrolls; web needs nothing). paletteTone is getChalkboardColor while the
+  // maskedView is what lets scroll-view's FadingScrollView fade its content at the edges on iOS
+  // (without it, it just scrolls; Android and web need nothing). paletteTone is getChalkboardColor while the
   // app's chalkboard setting is on (a module-level function, so it's referentially stable, as
   // Provider needs), and the untoned palette otherwise.
   return (
-    <Provider expoBlur={ExpoBlur} maskedView={MaskedView} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
-      {children}
+    <Provider expoBlur={ExpoBlur} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
+      <FadingScrollConfigProvider maskedView={MaskedView}>{children}</FadingScrollConfigProvider>
     </Provider>
   )
 }

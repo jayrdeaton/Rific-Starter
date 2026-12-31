@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
+import { getFadingScrollConfig } from '@rific/scroll-view/fading'
 import { act, render } from '@testing-library/react-native'
 import { Text } from 'react-native'
 import { Provider as ReduxProvider } from 'react-redux'
@@ -82,7 +83,7 @@ describe('Theme', () => {
 
   // The status bar is set per screen by the root Stack (see _layout.tsx), so no React Native
   // StatusBar may mount: with UIViewControllerBasedStatusBarAppearance on, one logs an error.
-  it("turns off auto-paper's StatusBar and injects maskedView for FadingScrollView", async () => {
+  it("turns off auto-paper's StatusBar, and hands FadingScrollView its maskedView", async () => {
     await render(
       <ReduxProvider store={makeStore()}>
         <Theme>
@@ -90,7 +91,8 @@ describe('Theme', () => {
         </Theme>
       </ReduxProvider>
     )
-    expect(mockProviderCalls[0]).toEqual(expect.objectContaining({ maskedView: expect.anything(), statusBar: false }))
+    expect(mockProviderCalls[0]).toEqual(expect.objectContaining({ statusBar: false }))
+    expect(getFadingScrollConfig().maskedView).toBeDefined()
   })
 
   it('tones the palette with getChalkboardColor only while the chalkboard setting is on', async () => {

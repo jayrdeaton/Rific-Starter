@@ -42,14 +42,13 @@ export { safeBack };
 
 ### `@rific/auto-paper`
 
-Adaptive `react-native-paper` theming. Derives a full triadic Material 3 palette from a single seed color and wires it to system / light / dark appearance automatically. Also carries fixed `success`/`warning`/`danger` semantic color roles (each with `on*`/`*Container` variants) alongside MD3's built-in `error`, and a typed `useAutoPaperTheme()` hook for reading them with full autocomplete. Bridged to Redux in [`Theme.tsx`](src/components/Theme.tsx) for persistence, with `useThemeBridgeProps` building the Provider's `initialValue`/`onChange`/`onReady` props. `expoBlur` injects `expo-blur`, so `BlurView` (and every `blur: true` surface built on it) renders real frosted glass; without it, it silently renders its solid fallback. `maskedView` injects `@react-native-masked-view/masked-view`, so `FadingScrollView` fades its content out at an edge while there is more to scroll past it (the auto-paper demo's scrolling dialog); without it, it scrolls with no fade on iOS and Android (web needs nothing). `paletteTone` tones primary, secondary and tertiary after the harmony, given the appearance: [`Theme.tsx`](src/components/Theme.tsx) passes auto-paper's `getChalkboardColor` (deeper marker colors in light mode, pastel chalk in dark) while the app's own `chalkboard` setting is on, and nothing otherwise, so the palette starts untoned. The auto-paper demo's Palette Tone switch sets it and previews the seed's palette both ways; the same demo shows `ColorPicker`'s `size={40}` sharing a row with `AppearancePicker`, and `getContrastRatio` under each palette chip.
+Adaptive `react-native-paper` theming. Derives a full triadic Material 3 palette from a single seed color and wires it to system / light / dark appearance automatically. Also carries fixed `success`/`warning`/`danger` semantic color roles (each with `on*`/`*Container` variants) alongside MD3's built-in `error`, and a typed `useAutoPaperTheme()` hook for reading them with full autocomplete. Bridged to Redux in [`Theme.tsx`](src/components/Theme.tsx) for persistence, with `useThemeBridgeProps` building the Provider's `initialValue`/`onChange`/`onReady` props. `expoBlur` injects `expo-blur`, so `BlurView` (and every `blur: true` surface built on it) renders real frosted glass; without it, it silently renders its solid fallback. `paletteTone` tones primary, secondary and tertiary after the harmony, given the appearance: [`Theme.tsx`](src/components/Theme.tsx) passes auto-paper's `getChalkboardColor` (deeper marker colors in light mode, pastel chalk in dark) while the app's own `chalkboard` setting is on, and nothing otherwise, so the palette starts untoned. The auto-paper demo's Palette Tone switch sets it and previews the seed's palette both ways; the same demo shows `ColorPicker`'s `size={40}` sharing a row with `AppearancePicker`, and `getContrastRatio` under each palette chip.
 
 `statusBar={false}` turns off auto-paper's own React Native `StatusBar`: the status bar is styled per screen instead, by the root Stack's `statusBarStyle` screen option in [`_layout.tsx`](src/app/_layout.tsx), which follows the theme. An app linked against the iOS 27 SDK can't set the status bar app-wide, which is the only thing React Native's `StatusBar` does on iOS, so per-screen options are the way to style it there. They need `UIViewControllerBasedStatusBarAppearance` on (set in [app.json](app.json)), and with that key on, a mounted `StatusBar` logs an error. In a development (dev-client) build on iOS the bar keeps the system's style, since expo-dev-launcher's own view controller sits above react-native-screens' stack; preview and production builds don't have it.
 
 The same Stack is wrapped in a React Navigation `ThemeProvider` built from the theme: `DarkTheme` or `DefaultTheme` to match the app's mode, with `colors.background` swapped for the theme's own. expo-router hands React Navigation no theme otherwise, and native-stack paints `DefaultTheme`'s light grey behind every screen, which showed in a sliding screen's rounded corners on every push and pop.
 
 ```ts
-import MaskedView from '@react-native-masked-view/masked-view';
 import { getChalkboardColor, Provider, useAutoPaperTheme, useThemeBridgeProps } from '@rific/auto-paper';
 import * as ExpoBlur from 'expo-blur';
 
@@ -58,7 +57,7 @@ const bridgeProps = useThemeBridgeProps({ initialValue: settings, onChange, onRe
 const chalkboard = useSelector((state: RootState) => state.settings.chalkboard);
 
 // paletteTone must be referentially stable: a module-level function like getChalkboardColor, or undefined
-<Provider expoBlur={ExpoBlur} maskedView={MaskedView} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
+<Provider expoBlur={ExpoBlur} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
   {children}
 </Provider>
 
@@ -126,6 +125,18 @@ import { FlatList, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-vi
 // a list the package doesn't wrap
 import { RefreshControl } from '@rific/scroll-view';
 <FlashList data={items} renderItem={renderItem} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />} />
+```
+
+`FadingScrollView` is the plain one, with no header or footer: its content fades out at an edge while there is more to scroll past it. It has its own entry point, and on iOS needs `@react-native-masked-view/masked-view`, which [`Theme.tsx`](src/components/Theme.tsx) hands it. The scroll-view demo shows it in a dialog.
+
+```tsx
+import MaskedView from '@react-native-masked-view/masked-view';
+import { FadingScrollConfigProvider, FadingScrollView } from '@rific/scroll-view/fading';
+
+// Once, in Theme.tsx
+<FadingScrollConfigProvider maskedView={MaskedView}>{children}</FadingScrollConfigProvider>
+
+<FadingScrollView>{rows}</FadingScrollView>
 ```
 
 ---

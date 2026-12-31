@@ -1,6 +1,7 @@
-import { useThemeSettings } from '@rific/auto-paper'
+import { Dialog, useThemeSettings } from '@rific/auto-paper'
 import { AppbarAction, Button, Chip, Switch } from '@rific/feedback-press'
 import { defaultScrollViewSettings, PullSearch, type PullSearchHandle, ScrollView, ScrollViewFooter, ScrollViewHeader, ScrollViewProvider, useScrollView, useScrollViewSettings } from '@rific/scroll-view'
+import { FadingScrollView } from '@rific/scroll-view/fading'
 import { useRouter } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -9,6 +10,7 @@ import { Divider, Text, useTheme } from 'react-native-paper'
 import { safeBack } from '@/utils/navigation'
 
 const ACTION_SIZES = [32, 40, 48] as const
+const FADING_ROWS = Array.from({ length: 24 }, (_, i) => `Row ${i + 1}`)
 
 const ProgressControls = () => {
   const { setProgress, setProgressing } = useScrollView()
@@ -62,6 +64,7 @@ const ScrollViewDemo = () => {
   const handleChangeText = useCallback(() => {}, [])
   const pullSearch = useMemo(() => <PullSearch onChangeText={handleChangeText} onHeightChange={setPullSearchHeight} placeholder='Example pull search…' ref={searchRef} />, [handleChangeText])
 
+  const [fadingVisible, setFadingVisible] = useState(false)
   const [fixed, setFixed] = useState(false)
   const [showCaption, setShowCaption] = useState(true)
   const [actionSize, setActionSize] = useState<32 | 40 | 48>(48)
@@ -202,6 +205,32 @@ const ScrollViewDemo = () => {
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
+            Fading Scroll View
+          </Text>
+          <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+            A plain scroll view, with no header or footer, that fades its content out at an edge while there is more to scroll past it: at the bottom until the end, the cue that rows continue under the Done button, and at the top once scrolled. It masks the content instead of painting over it, so a blurred dialog stays one surface. It comes from @rific/scroll-view/fading. iOS needs maskedView passed to FadingScrollConfigProvider (this app does, in Theme.tsx); Android and web need nothing.
+          </Text>
+          <Button mode='outlined' onPress={() => setFadingVisible(true)}>
+            Open Scrolling Dialog
+          </Button>
+          <Dialog visible={fadingVisible} onDismiss={() => setFadingVisible(false)}>
+            <Dialog.Title>Fading Scroll View</Dialog.Title>
+            <Dialog.ScrollArea>
+              <FadingScrollView style={styles.fadingScroll}>
+                {FADING_ROWS.map((row) => (
+                  <Text key={row} variant='bodyMedium' style={styles.fadingRow}>
+                    {row}
+                  </Text>
+                ))}
+              </FadingScrollView>
+            </Dialog.ScrollArea>
+            <Dialog.Actions>
+              <Button onPress={() => setFadingVisible(false)}>Done</Button>
+            </Dialog.Actions>
+          </Dialog>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
             Flat List
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
@@ -305,6 +334,8 @@ const styles = StyleSheet.create({
   desc: { marginTop: 16 },
   dimmed: { opacity: 0.4 },
   divider: { marginVertical: 20 },
+  fadingRow: { paddingVertical: 10 },
+  fadingScroll: { maxHeight: 320 },
   fill: { flex: 1 },
   footer: { flex: 1, justifyContent: 'center' },
   hint: { marginBottom: 12 },
