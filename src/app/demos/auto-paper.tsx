@@ -1,5 +1,5 @@
-import { AppearancePicker, AutoAppearancePicker, AutoPalettePicker, type AutoPaperTheme, ColorPicker, Dialog, getChalkboardColor, getContrastRatio, getTriadicPalette, HarmonyPicker, Menu, PalettePicker, resolveSeedColor, useAutoPaperTheme, useThemeSettings } from '@rific/auto-paper'
-import { Button, SegmentedButtons, Switch } from '@rific/feedback-press'
+import { AppearancePicker, AutoAppearancePicker, AutoPalettePicker, type AutoPaperTheme, ColorPicker, Dialog, getChalkboardColor, getContrastRatio, getTriadicPalette, HarmonyPicker, Menu, PalettePicker, readableTone, resolveSeedColor, useAutoPaperTheme, useThemeSettings } from '@rific/auto-paper'
+import { Button, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -7,8 +7,11 @@ import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text } from 'react-native-paper'
 import { useDispatch, useSelector } from 'react-redux'
 
+import { PackageApi } from '@/components/PackageApi'
+import { MenuItem } from '@/components/pressables'
 import { settingsActions } from '@/redux/settingsSlice'
 import { type RootState } from '@/redux/store'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // Every color role the theme exposes, listed under Live Theme Colors.
@@ -89,11 +92,11 @@ const AutoPaperDemo = () => {
             Appearance
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            ColorPicker&apos;s size={'{40}'} matches AppearancePicker&apos;s height, so the two share a settings row, here with showLabels={'{false}'} so it fits a phone. Below 44 the swatch still takes taps out to 44pt. segmentedButtons takes feedback-press&apos;s SegmentedButtons, so picking one clicks and buzzes like the app&apos;s other buttons.
+            ColorPicker&apos;s size={'{40}'} matches AppearancePicker&apos;s height, so the two share a settings row, here with showLabels={'{false}'} so it fits a phone. Below 44 the swatch still takes taps out to 44pt. Every picker here clicks and buzzes like the app&apos;s other buttons, since Theme.tsx hands Provider feedback-press&apos;s controls as its pressables. To draw one picker&apos;s segments differently, pass it segmentedButtons.
           </Text>
           <View style={styles.appearanceRow}>
             <View style={styles.fill}>
-              <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} showLabels={false} segmentedButtons={SegmentedButtons} />
+              <AppearancePicker value={appearance} onChange={(a) => set({ appearance: a })} showLabels={false} />
             </View>
             <ColorPicker value={seedColor} onChange={(c) => set({ color: c })} size={40} />
           </View>
@@ -112,7 +115,7 @@ const AutoPaperDemo = () => {
             Palette Tone
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Provider&apos;s paletteTone tones primary, secondary and tertiary after the harmony, given the appearance, and everything else derives from the toned colors. getChalkboardColor is a ready-made tone: deeper marker colors in light mode, pastel chalk in dark. The hue never moves, the seed you picked stays as it is, and success, warning and danger are never toned. This switch is the app&apos;s own chalkboard setting, which Theme.tsx passes to Provider.
+            Provider&apos;s paletteTone tones primary, secondary and tertiary after the harmony, given the appearance, and everything else derives from the toned colors. Two come ready-made. readableTone, this app&apos;s, changes only a color that wouldn&apos;t read as text: a pale one is darker in light mode, a deep one lighter in dark. getChalkboardColor gives deeper marker colors in light mode and pastel chalk in dark. The hue never moves, the seed you picked stays as it is, and success, warning and danger are never toned. This switch is the app&apos;s own chalkboard setting, which picks the tone in Theme.tsx.
           </Text>
           <View style={styles.blurRow}>
             <Text variant='bodyMedium'>Chalkboard tone</Text>
@@ -120,6 +123,8 @@ const AutoPaperDemo = () => {
           </View>
           {[
             { label: 'Untoned', tone: (c: string) => c },
+            { label: 'Readable (light)', tone: (c: string) => readableTone(c, false) },
+            { label: 'Readable (dark)', tone: (c: string) => readableTone(c, true) },
             { label: 'Marker (light)', tone: (c: string) => getChalkboardColor(c, false) },
             { label: 'Chalk (dark)', tone: (c: string) => getChalkboardColor(c, true) }
           ].map((row) => (
@@ -145,7 +150,7 @@ const AutoPaperDemo = () => {
               <Text variant='labelLarge' style={[styles.autoPickerLabel, { color: theme.colors.onSurfaceVariant }]}>
                 Appearance
               </Text>
-              <AutoAppearancePicker segmentedButtons={SegmentedButtons} />
+              <AutoAppearancePicker />
             </View>
             <View style={styles.autoPicker}>
               <Text variant='labelLarge' style={[styles.autoPickerLabel, { color: theme.colors.onSurfaceVariant }]}>
@@ -179,9 +184,9 @@ const AutoPaperDemo = () => {
                 </Button>
               }
             >
-              <Menu.Item onPress={() => setMenuVisible(false)} title='Option A' />
-              <Menu.Item onPress={() => setMenuVisible(false)} title='Option B' />
-              <Menu.Item onPress={() => setMenuVisible(false)} title='Option C' />
+              <MenuItem onPress={() => setMenuVisible(false)} title='Option A' />
+              <MenuItem onPress={() => setMenuVisible(false)} title='Option B' />
+              <MenuItem onPress={() => setMenuVisible(false)} title='Option C' />
             </Menu>
           </View>
           <Dialog visible={dialogVisible} onDismiss={() => setDialogVisible(false)}>
@@ -322,6 +327,8 @@ const AutoPaperDemo = () => {
           {COLOR_ROLES.map((role) => (
             <ColorRow key={role} role={role} hex={theme.colors[role]} />
           ))}
+
+          <PackageApi name='auto-paper' />
         </ScrollView>
       </ScrollViewProvider>
     </View>
@@ -337,7 +344,7 @@ const styles = StyleSheet.create({
   blurRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
   colorDot: { borderRadius: 12, height: 24, width: 24 },
   colorRow: { alignItems: 'center', flexDirection: 'row', gap: 12, paddingVertical: 8 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

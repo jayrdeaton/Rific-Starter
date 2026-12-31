@@ -49,11 +49,10 @@ const CustomListDemo = () => {
         onValueChange={(v) => setTab(v as Tab)}
         buttons={[
           { value: 'fruits', label: 'Fruits' },
-          { value: 'vegetables', label: 'Veggies' },
+          { value: 'vegetables', label: 'Veg' },
           { value: 'grains', label: 'Grains' }
         ]}
         style={styles.segments}
-        density='small'
       />
     ),
     [tab]
@@ -62,12 +61,14 @@ const CustomListDemo = () => {
   const listHeader = useMemo(
     () => (
       <View>
-        <PullSearch onChangeText={handleChangeText} onHeightChange={setPullSearchHeight} placeholder='Search…' ref={searchRef} />
+        <View style={styles.search}>
+          <PullSearch onChangeText={handleChangeText} onHeightChange={setPullSearchHeight} placeholder='Search…' ref={searchRef} />
+        </View>
         <View style={styles.filters}>
-          <Chip compact selected={sort === 'asc'} onPress={() => setSort('asc')} icon='sort-alphabetical-ascending'>
+          <Chip compact mode={sort === 'asc' ? 'flat' : 'outlined'} selected={sort === 'asc'} onPress={() => setSort('asc')} icon='sort-alphabetical-ascending'>
             A-Z
           </Chip>
-          <Chip compact selected={sort === 'desc'} onPress={() => setSort('desc')} icon='sort-alphabetical-descending'>
+          <Chip compact mode={sort === 'desc' ? 'flat' : 'outlined'} selected={sort === 'desc'} onPress={() => setSort('desc')} icon='sort-alphabetical-descending'>
             Z-A
           </Chip>
         </View>
@@ -92,7 +93,7 @@ const CustomListDemo = () => {
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
       <ScrollViewProvider>
         <ScrollViewHeader backAction={safeBack} centerContent={centerContent} />
-        <CustomList component={AnimatedFlatList} data={data} keyExtractor={(item: Item) => item.key} ListHeaderComponent={listHeader} onRefresh={handleRefresh} pullSearchHeight={pullSearchHeight} renderItem={renderItem} scrollRef={scrollRef} />
+        <CustomList component={AnimatedFlatList} data={data} keyboardShouldPersistTaps='handled' keyExtractor={(item: Item) => item.key} ListHeaderComponent={listHeader} onRefresh={handleRefresh} pullSearchHeight={pullSearchHeight} renderItem={renderItem} scrollRef={scrollRef} />
         <ScrollViewFooter style={styles.footer}>
           <Text variant='labelMedium' style={{ color: theme.colors.onSurfaceVariant }}>
             centerContent · CustomList
@@ -104,12 +105,13 @@ const CustomListDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  divider: { marginLeft: 16 },
+  divider: { bottom: 0, left: 16, position: 'absolute', right: 0 },
   fill: { flex: 1 },
-  filters: { flexDirection: 'row', gap: 8, paddingBottom: 8, paddingHorizontal: 8 },
+  filters: { flexDirection: 'row', gap: 8, paddingBottom: 8, paddingHorizontal: 16 },
   footer: { flex: 1, justifyContent: 'center' },
   item: { paddingHorizontal: 16, paddingVertical: 14 },
-  segments: { marginHorizontal: 8 }
+  search: { paddingHorizontal: 16 },
+  segments: { marginHorizontal: 60 }
 })
 
 export default CustomListDemo

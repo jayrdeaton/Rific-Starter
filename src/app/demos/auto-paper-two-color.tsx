@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Provider as PaperProvider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // Alternating grid, just enough to show primary and secondary sitting on the derived tertiary surface together.
@@ -92,13 +93,13 @@ const TwoColorDemo = () => {
           <Text variant='titleMedium' style={styles.sectionLabel}>
             Primary
           </Text>
-          <ColorPicker value={primaryColor} onChange={setPrimaryColor} />
+          <ColorPicker accessibilityLabel='Primary color' value={primaryColor} onChange={setPrimaryColor} />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
             Secondary
           </Text>
-          <ColorPicker value={secondaryColor} onChange={setSecondaryColor} />
+          <ColorPicker accessibilityLabel='Secondary color' value={secondaryColor} onChange={setSecondaryColor} />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -123,7 +124,7 @@ const TwoColorDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   dot: { borderRadius: 12, height: 24, width: 24 },

@@ -1,4 +1,4 @@
-import { useThemeSettings } from '@rific/auto-paper'
+import { getColorRoles, readableTone, useThemeSettings } from '@rific/auto-paper'
 import { Button, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { LEVEL_COLORS, useToast } from '@rific/toaster'
@@ -6,7 +6,9 @@ import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { Avatar, Divider, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
 import { ThemedToaster } from '@/components/ThemedToaster'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // The stack this screen's second Toaster shows (see A Second Stack below).
@@ -14,6 +16,8 @@ const TOP_STACK = 'top'
 
 const ToasterDemo = () => {
   const theme = useTheme()
+  // Text on a level's color by the theme's own rule: light while it reads, dark on the pale green
+  const onLevel = (color: string) => getColorRoles(color, theme.colors.surface).onColor
   const router = useRouter()
   const toast = useToast()
   const {
@@ -35,16 +39,16 @@ const ToasterDemo = () => {
             Toast Levels
           </Text>
           <View style={styles.row}>
-            <Button mode='contained' icon='check-circle' buttonColor={LEVEL_COLORS.success} onPress={() => toast.success('Saved successfully')} compact>
+            <Button mode='contained' icon='check-circle' buttonColor={LEVEL_COLORS.success} textColor={onLevel(LEVEL_COLORS.success)} onPress={() => toast.success('Saved successfully')} compact>
               Success
             </Button>
-            <Button mode='contained' icon='close-circle' buttonColor={LEVEL_COLORS.error} onPress={() => toast.error('Something went wrong')} compact>
+            <Button mode='contained' icon='close-circle' buttonColor={LEVEL_COLORS.error} textColor={onLevel(LEVEL_COLORS.error)} onPress={() => toast.error('Something went wrong')} compact>
               Error
             </Button>
-            <Button mode='contained' icon='alert' buttonColor={LEVEL_COLORS.warning} onPress={() => toast.warning('Check your input')} compact>
+            <Button mode='contained' icon='alert' buttonColor={LEVEL_COLORS.warning} textColor={onLevel(LEVEL_COLORS.warning)} onPress={() => toast.warning('Check your input')} compact>
               Warning
             </Button>
-            <Button mode='contained' icon='information' buttonColor={LEVEL_COLORS.info} onPress={() => toast.info('Update available')} compact>
+            <Button mode='contained' icon='information' buttonColor={LEVEL_COLORS.info} textColor={onLevel(LEVEL_COLORS.info)} onPress={() => toast.info('Update available')} compact>
               Info
             </Button>
           </View>
@@ -57,13 +61,13 @@ const ToasterDemo = () => {
             A second string adds a subtitle line below the title.
           </Text>
           <View style={styles.row}>
-            <Button mode='outlined' icon='check-circle' textColor={LEVEL_COLORS.success} onPress={() => toast.success('Record created', 'ID #4821 saved to database')} compact>
+            <Button mode='outlined' icon='check-circle' textColor={readableTone(LEVEL_COLORS.success, theme.dark)} onPress={() => toast.success('Record created', 'ID #4821 saved to database')} compact>
               Success + caption
             </Button>
-            <Button mode='outlined' icon='close-circle' textColor={LEVEL_COLORS.error} onPress={() => toast.error('Upload failed', 'File exceeds 10 MB limit')} compact>
+            <Button mode='outlined' icon='close-circle' textColor={readableTone(LEVEL_COLORS.error, theme.dark)} onPress={() => toast.error('Upload failed', 'File exceeds 10 MB limit')} compact>
               Error + caption
             </Button>
-            <Button mode='outlined' icon='alert' textColor={LEVEL_COLORS.warning} onPress={() => toast.warning('Session expiring', 'You will be logged out in 5 minutes')} compact>
+            <Button mode='outlined' icon='alert' textColor={readableTone(LEVEL_COLORS.warning, theme.dark)} onPress={() => toast.warning('Session expiring', 'You will be logged out in 5 minutes')} compact>
               Warning + caption
             </Button>
           </View>
@@ -95,7 +99,7 @@ const ToasterDemo = () => {
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
             Captions and images make some toasts taller than others, so the stack now measures each card instead of assuming a fixed height, and nothing overlaps.
           </Text>
-          <View style={styles.row}>
+          <View style={[styles.row, styles.item]}>
             <Button mode='outlined' icon='text' compact onPress={() => toast.info('Sync complete', 'We compared 1,204 records across three data sources and found 12 conflicts, which were resolved automatically using your default merge strategy. A full changelog is available anytime from account settings.')}>
               Long Caption
             </Button>
@@ -210,6 +214,8 @@ const ToasterDemo = () => {
               Clear History
             </Button>
           </View>
+
+          <PackageApi name='toaster' />
         </ScrollView>
       </ScrollViewProvider>
       {/* The top stack's Toaster: no clear or history control (the main one has both), and no
@@ -220,7 +226,7 @@ const ToasterDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

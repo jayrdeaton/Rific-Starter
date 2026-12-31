@@ -13,6 +13,7 @@ module.exports = {
   useSharedValue: <T>(value: T) => ({ value }),
   useAnimatedStyle: (updater?: () => unknown) => (typeof updater === 'function' ? updater() : {}),
   useAnimatedProps: (updater?: () => unknown) => (typeof updater === 'function' ? updater() : {}),
+  useAnimatedReaction: () => {},
   useAnimatedScrollHandler: (handler: (...args: unknown[]) => unknown) => handler,
   useDerivedValue: (updater?: () => unknown) => ({ value: typeof updater === 'function' ? updater() : undefined }),
   withTiming: passthrough,

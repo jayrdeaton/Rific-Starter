@@ -2,6 +2,7 @@ import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const FEATURES = ['Smooth SVG ring animation driven by React Native Animated', 'Start / stop controlled by a timestamp string, no manual animation state', 'Resume mid-timer with startProgress (0-1)', 'Configurable color, radius, and stroke width', 'Children rendered at the center of the ring, display a countdown, icon, or label', 'onStart / onStop callbacks for side-effects', 'Uses native driver for 60 fps animation without JS thread', 'Zero dependencies beyond react-native-svg']
@@ -88,8 +89,8 @@ const TimerPage = () => {
             {PROPS.map((prop, i) => (
               <View key={prop.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{prop.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{prop.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{prop.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{prop.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {prop.desc}
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 8 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

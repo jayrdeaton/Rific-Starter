@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, List, Surface, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
 import { WebNote } from '@/components/WebNote'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 import { createReviewPrompt } from '@/utils/reviewPrompt'
 
@@ -184,6 +186,8 @@ const ReviewPromptDemo = () => {
             ))}
           </Surface>
 
+          <PackageApi name='review-prompt' />
+
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
             Usage
@@ -205,7 +209,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },
   hint: { marginBottom: 12 },

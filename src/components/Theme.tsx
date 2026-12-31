@@ -1,6 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import MaskedView from '@react-native-masked-view/masked-view'
-import { getChalkboardColor, Provider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { getChalkboardColor, Provider, readableTone, resolveSeedColor, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { DialogAccentProvider } from '@rific/dialogs'
+import { Button, Chip, FAB, IconButton, SegmentedButtons, TouchableOpacity, TouchableRipple } from '@rific/feedback-press'
 import { FadingScrollConfigProvider } from '@rific/scroll-view/fading'
 import * as ExpoBlur from 'expo-blur'
 import { useFonts } from 'expo-font'
@@ -13,6 +15,11 @@ import { markSplashReady, useSplashReady } from '@/utils/splashGate'
 export type ThemeProps = {
   children: ReactNode
 }
+
+// What auto-paper draws its own presses with (the pickers, and scroll-view's jump-to-top chip), so they
+// click and buzz like every other control. Module level, so its Provider gets the same object every
+// render. They read FeedbackPressProvider, which Providers.tsx mounts above this.
+const pressables = { Button, Chip, FAB, IconButton, SegmentedButtons, TouchableOpacity, TouchableRipple }
 
 export const Theme = ({ children }: ThemeProps) => {
   const settings = useSelector((state: RootState) => state.theme, shallowEqual)
@@ -40,12 +47,17 @@ export const Theme = ({ children }: ThemeProps) => {
   // the status bar app-wide, which is the only thing that component does on iOS, and with
   // UIViewControllerBasedStatusBarAppearance on (app.json) a mounted StatusBar logs an error.
   // maskedView is what lets scroll-view's FadingScrollView fade its content at the edges on iOS
-  // (without it, it just scrolls; Android and web need nothing). paletteTone is getChalkboardColor while the
-  // app's chalkboard setting is on (a module-level function, so it's referentially stable, as
-  // Provider needs), and the untoned palette otherwise.
+  // (without it, it just scrolls; Android and web need nothing). paletteTone (a module-level function, so
+  // it's referentially stable, as Provider needs) is getChalkboardColor while the app's chalkboard
+  // setting is on, and readableTone otherwise: the theme's colors are its text too, and it draws a
+  // color too pale to read in light mode darker, or one too deep in dark mode lighter. A dialog's main
+  // button has a label of its own and needs neither, so DialogAccentProvider gives it the color as
+  // picked, except in chalk, where every button is.
   return (
-    <Provider expoBlur={ExpoBlur} paletteTone={chalkboard ? getChalkboardColor : undefined} statusBar={false} {...bridgeProps}>
-      <FadingScrollConfigProvider maskedView={MaskedView}>{children}</FadingScrollConfigProvider>
+    <Provider expoBlur={ExpoBlur} paletteTone={chalkboard ? getChalkboardColor : readableTone} pressables={pressables} statusBar={false} {...bridgeProps}>
+      <DialogAccentProvider color={chalkboard ? undefined : resolveSeedColor(settings.color)}>
+        <FadingScrollConfigProvider maskedView={MaskedView}>{children}</FadingScrollConfigProvider>
+      </DialogAccentProvider>
     </Provider>
   )
 }

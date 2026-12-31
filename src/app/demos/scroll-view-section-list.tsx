@@ -113,7 +113,14 @@ const SectionListDemo = () => {
 
   const handleChangeText = useCallback((text: string) => setQuery(text), [])
 
-  const pullSearch = useMemo(() => <PullSearch onChangeText={handleChangeText} onHeightChange={setPullSearchHeight} placeholder='Search fruits & vegetables…' ref={searchRef} />, [handleChangeText])
+  const pullSearch = useMemo(
+    () => (
+      <View style={styles.search}>
+        <PullSearch onChangeText={handleChangeText} onHeightChange={setPullSearchHeight} placeholder='Search fruits & vegetables…' ref={searchRef} />
+      </View>
+    ),
+    [handleChangeText]
+  )
 
   const renderItem = useCallback(
     ({ item, index, section }: { item: FoodItem; index: number; section: FoodSection }) => {
@@ -147,7 +154,7 @@ const SectionListDemo = () => {
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
       <ScrollViewProvider>
         <ScrollViewHeader backAction={safeBack} caption='@rific/scroll-view' title='Section List' />
-        <SectionList keyExtractor={keyExtractor} ListHeaderComponent={pullSearch} pullSearchHeight={pullSearchHeight} renderItem={renderItem} renderSectionHeader={renderSectionHeader} sections={sections} stickySectionHeadersEnabled />
+        <SectionList keyboardShouldPersistTaps='handled' keyExtractor={keyExtractor} ListHeaderComponent={pullSearch} pullSearchHeight={pullSearchHeight} renderItem={renderItem} renderSectionHeader={renderSectionHeader} sections={sections} stickySectionHeadersEnabled />
         <ScrollViewFooter style={styles.footer}>
           <Text variant='labelMedium' style={{ color: theme.colors.onSurfaceVariant }}>
             @rific/scroll-view
@@ -162,7 +169,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   footer: { flex: 1, justifyContent: 'center' },
   item: { paddingHorizontal: 16, paddingVertical: 14 },
-  itemDivider: { marginLeft: 16 },
+  itemDivider: { bottom: 0, left: 16, position: 'absolute', right: 0 },
+  search: { paddingHorizontal: 16 },
   sectionHeader: { paddingHorizontal: 16, paddingVertical: 8 }
 })
 

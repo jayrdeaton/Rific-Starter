@@ -7,6 +7,9 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Divider, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
+import { PressableText } from '@/components/pressables'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const ACTION_SIZES = [32, 40, 48] as const
@@ -75,7 +78,7 @@ const ScrollViewDemo = () => {
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
       <ScrollViewProvider fixed={fixed}>
         <ScrollViewHeader actionSize={actionSize} backAction={safeBack} caption={showCaption ? '@rific/scroll-view' : undefined} title='Scroll View' trailingAction={showTrailing ? <AppbarAction accessibilityLabel='Toggle header fixed' icon={settings.headerFixed ? 'lock' : 'lock-open-outline'} onPress={() => set({ headerFixed: !settings.headerFixed })} /> : undefined} trailingActionFixed={trailingActionFixed} />
-        <ScrollView contentContainerStyle={styles.container} pullSearchHeight={pullSearchHeight}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps='handled' pullSearchHeight={pullSearchHeight}>
           {pullSearch}
 
           <Text variant='bodyMedium' style={[styles.desc, { color: theme.colors.onSurfaceVariant }]}>
@@ -152,9 +155,9 @@ const ScrollViewDemo = () => {
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
             {'Applies a blur backdrop to the header and footer chrome on iOS and web (Android keeps the solid chrome). Powered by '}
-            <Text variant='bodySmall' style={{ color: theme.colors.primary }} onPress={() => router.push('/demos/auto-paper')}>
+            <PressableText accessibilityRole='link' variant='bodySmall' style={{ color: theme.colors.primary }} onPress={() => router.push('/demos/auto-paper')}>
               @rific/auto-paper
-            </Text>
+            </PressableText>
             {'. Toggle here affects all scroll-view screens.'}
           </Text>
           <View style={styles.row}>
@@ -316,6 +319,8 @@ const ScrollViewDemo = () => {
           <Button mode='outlined' onPress={() => router.push('/demos/scroll-view-keyboard')}>
             Open example
           </Button>
+
+          <PackageApi name='scroll-view' />
         </ScrollView>
         <ScrollViewFooter style={styles.footer}>
           <Text variant='labelMedium' style={{ color: theme.colors.onSurfaceVariant }}>
@@ -330,7 +335,7 @@ const ScrollViewDemo = () => {
 const styles = StyleSheet.create({
   chipLabel: { marginBottom: 8, marginTop: 4 },
   chips: { flexDirection: 'row', gap: 8 },
-  container: { paddingHorizontal: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16 },
   desc: { marginTop: 16 },
   dimmed: { opacity: 0.4 },
   divider: { marginVertical: 20 },

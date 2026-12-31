@@ -5,6 +5,8 @@ import { useCallback } from 'react'
 import { Keyboard, Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, TextInput, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const FEATURES = ['Single hook, no manual ref bookkeeping, no state, no useEffect', 'Works with any focusable component (TextInput, custom inputs)', 'No React Native dependency, works in plain React too (wire onSubmitEditing to the Enter key on DOM inputs)', 'Call order determines focus order, no indices to manage', 'onSubmitEditing auto-wired to advance to the next field', 'Last field in the chain can submit the form']
@@ -105,18 +107,20 @@ const FocusChainDemo = () => {
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
-            API
+            How It Works
           </Text>
           <Surface style={[styles.apiCard, { backgroundColor: theme.colors.surfaceVariant }]} elevation={0}>
             {API_ITEMS.map((item, i) => (
               <View key={item.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
-                <Text style={[styles.code, { color: theme.colors.primary }]}>{item.name}</Text>
+                <Text style={[styles.code, { color: theme.colors.onSurface }]}>{item.name}</Text>
                 <Text variant='bodySmall' style={[styles.apiDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {item.desc}
                 </Text>
               </View>
             ))}
           </Surface>
+
+          <PackageApi name='focus-chain' />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 8 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

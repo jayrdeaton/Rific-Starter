@@ -1,8 +1,11 @@
+import { useDialogAccent } from '@rific/dialogs'
 import { Button, Card } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { Avatar, Divider, Text, useTheme } from 'react-native-paper'
+
+import { pageColumn } from '@/utils/layout'
 
 type PackageEntry = {
   name: string
@@ -20,7 +23,7 @@ const INSTALLED: PackageEntry[] = [
     name: 'core',
     label: '@rific/core',
     icon: 'cube-outline',
-    description: 'The shared foundation: settings and module config factories, safeBack, touch and size hooks',
+    description: 'The shared foundation: config factories, safeBack, touch and size hooks',
     route: '/demos/core'
   },
   {
@@ -164,9 +167,12 @@ const CARD_TITLE_GAP = (72 - (30 + 20)) / 2
 
 const PackageCard = ({ pkg, cta }: PackageCardProps) => {
   const router = useRouter()
+  // The icon's circle is filled, so it's the color as picked rather than the theme's shade for text
+  // (Theme.tsx)
+  const { fill, onFill } = useDialogAccent()
   return (
     <Card mode='elevated' style={styles.card} onPress={() => router.push(pkg.route)}>
-      <Card.Title style={styles.cardTitle} title={pkg.label} titleVariant='labelLarge' subtitle={pkg.description} subtitleNumberOfLines={2} left={(props) => <Avatar.Icon {...props} icon={pkg.icon} size={40} />} />
+      <Card.Title style={styles.cardTitle} title={pkg.label} titleVariant='labelLarge' subtitle={pkg.description} subtitleNumberOfLines={3} left={(props) => <Avatar.Icon {...props} icon={pkg.icon} size={40} color={onFill} style={{ backgroundColor: fill }} />} />
       <Card.Actions>
         <Button compact onPress={() => router.push(pkg.route)}>
           {cta}
@@ -214,7 +220,7 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   card: { marginBottom: 12 },
   cardTitle: { paddingVertical: CARD_TITLE_GAP },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   divider: { marginVertical: 24 },
   fill: { flex: 1 },
   intro: { marginBottom: 24 },

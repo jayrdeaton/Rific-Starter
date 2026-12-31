@@ -6,7 +6,7 @@ import { useMemo } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 
 import { Providers } from '@/components/Providers'
-import { screenShell } from '@/utils/webLayout'
+import { screenShell } from '@/utils/layout'
 
 SplashScreen.preventAutoHideAsync()
 SplashScreen.setOptions({ duration: 500, fade: true })

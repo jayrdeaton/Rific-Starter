@@ -8,6 +8,9 @@ import { Divider, List, Surface, Text, useTheme } from 'react-native-paper'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { PackageApi } from '@/components/PackageApi'
+import { ListItem } from '@/components/pressables'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const NAV_WIDTH = 280
@@ -37,9 +40,9 @@ const NavDrawerContent = () => {
         <Text variant='titleMedium'>Navigate</Text>
         <IconButton icon='close' onPress={close} accessibilityLabel='Close' />
       </View>
-      <List.Item title='Home' left={(props) => <List.Icon {...props} icon='home-outline' />} onPress={close} />
-      <List.Item title='Explore' left={(props) => <List.Icon {...props} icon='compass-outline' />} onPress={close} />
-      <List.Item title='Favorites' left={(props) => <List.Icon {...props} icon='heart-outline' />} onPress={close} />
+      <ListItem accessibilityRole='button' title='Home' left={(props) => <List.Icon {...props} icon='home-outline' />} onPress={close} />
+      <ListItem accessibilityRole='button' title='Explore' left={(props) => <List.Icon {...props} icon='compass-outline' />} onPress={close} />
+      <ListItem accessibilityRole='button' title='Favorites' left={(props) => <List.Icon {...props} icon='heart-outline' />} onPress={close} />
       <Text variant='bodySmall' style={[styles.sheetHint, { color: theme.colors.onSurfaceVariant }]}>
         {`This panel is ${effectiveSize}pt wide: useDrawerSize('left', ${NAV_WIDTH}) resolves the same size the drawer does, capped at the window.`}
       </Text>
@@ -59,8 +62,8 @@ const SettingsDrawerContent = () => {
         <Text variant='titleMedium'>Settings</Text>
         <IconButton icon='close' onPress={close} accessibilityLabel='Close' />
       </View>
-      <List.Item title='Dark mode' right={() => <Switch value={darkMode} onValueChange={setDarkMode} accessibilityLabel='Dark mode' />} />
-      <List.Item title='Notifications' right={() => <Switch value={notifications} onValueChange={setNotifications} accessibilityLabel='Notifications' />} />
+      <List.Item accessible={false} title='Dark mode' right={() => <Switch value={darkMode} onValueChange={setDarkMode} accessibilityLabel='Dark mode' />} />
+      <List.Item accessible={false} title='Notifications' right={() => <Switch value={notifications} onValueChange={setNotifications} accessibilityLabel='Notifications' />} />
     </View>
   )
 }
@@ -104,10 +107,10 @@ const ExpandableSheetContent = () => {
       <Text variant='bodyMedium' style={[styles.sheetHint, { color: theme.colors.onSurfaceVariant }]}>
         height: &apos;50%&apos;, maxHeight: &apos;100%&apos;. Opens to half the screen; drag the handle above up to pull it open the rest of the way, or down to dismiss, same commit-past-a-third rule either direction.
       </Text>
-      <List.Item title='Drag the handle up' description='Past a third of the way there, or a fast flick, commits to fully open; otherwise it springs back to rest.' left={(props) => <List.Icon {...props} icon='drag-horizontal' />} />
-      <List.Item title='Only visible once expanded' description='The panel always renders at maxHeight; at rest most of it just sits off-screen below.' left={(props) => <List.Icon {...props} icon='arrow-expand-vertical' />} />
-      <List.Item title='Percentage or plain numbers' description="height/maxHeight (and width/maxWidth) both take either: this sheet's 50%/100% could just as well be 300/800." left={(props) => <List.Icon {...props} icon='percent-outline' />} />
-      <List.Item title='Safe-area top inset, only when it matters' description='The status bar/notch inset fades in as you drag toward fully open, via expandProgress from useDrawer(), no wasted padding at rest.' left={(props) => <List.Icon {...props} icon='cellphone-arrow-down' />} />
+      <List.Item title='Drag the handle up' descriptionNumberOfLines={4} description='Past a third of the way there, or a fast flick, commits to fully open; otherwise it springs back to rest.' left={(props) => <List.Icon {...props} icon='drag-horizontal' />} />
+      <List.Item title='Only visible once expanded' descriptionNumberOfLines={4} description='The panel always renders at maxHeight; at rest most of it just sits off-screen below.' left={(props) => <List.Icon {...props} icon='arrow-expand-vertical' />} />
+      <List.Item title='Percentage or plain numbers' descriptionNumberOfLines={4} description="height/maxHeight (and width/maxWidth) both take either: this sheet's 50%/100% could just as well be 300/800." left={(props) => <List.Icon {...props} icon='percent-outline' />} />
+      <List.Item title='Safe-area top inset, only when it matters' descriptionNumberOfLines={4} description='The status bar/notch inset fades in as you drag toward fully open, via expandProgress from useDrawer(), no wasted padding at rest.' left={(props) => <List.Icon {...props} icon='cellphone-arrow-down' />} />
     </Animated.View>
   )
 }
@@ -240,8 +243,8 @@ const DrawerDemoContent = () => {
             {PROPS.map((prop, i) => (
               <View key={prop.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{prop.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{prop.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{prop.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{prop.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {prop.desc}
@@ -249,6 +252,8 @@ const DrawerDemoContent = () => {
               </View>
             ))}
           </Surface>
+
+          <PackageApi name='drawer' />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -284,7 +289,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   drawerContent: { flex: 1 },

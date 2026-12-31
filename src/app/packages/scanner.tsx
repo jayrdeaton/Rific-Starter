@@ -2,6 +2,7 @@ import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const FEATURES = ['Full-screen camera view with animated scan overlay', 'Bounds component draws a highlighted rectangle around detected barcodes', 'TimerRing shows a countdown ring when a scan timeout is configured', 'Pinch-to-zoom', 'Scan deduplication, so onScan fires once per unique code per session', 'useScanOverlays hook for building custom animated feedback', 'Photo capture with configurable quality and base64 output', 'Multi-barcode support, detects all codes in frame simultaneously', 'configureScanner()/ScannerProvider set expo-camera, react-native-paper, and react-native-safe-area-context once, app-wide, no per-instance repetition', 'TypeScript types for scan results and photo results']
@@ -83,8 +84,8 @@ const ScannerPage = () => {
             {PROPS.map((prop, i) => (
               <View key={prop.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{prop.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{prop.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{prop.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{prop.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {prop.desc}
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 8 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

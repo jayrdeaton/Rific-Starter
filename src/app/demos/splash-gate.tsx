@@ -6,6 +6,8 @@ import { Platform, StyleSheet, View } from 'react-native'
 import { ActivityIndicator, Divider, Icon, Surface, Text, useTheme } from 'react-native-paper'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 
+import { PackageApi } from '@/components/PackageApi'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // A handful of made-up conditions for this demo's own sandboxed "screen" below, not the real
@@ -148,7 +150,7 @@ const SplashGateDemo = () => {
             The Gate Component
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            <Text style={styles.code}>useReady</Text> only tells the splash screen to keep waiting &mdash; it says nothing about when the component using the value first renders. Imagine <Text style={styles.code}>initialColor</Text> below is a saved accent color loading from storage, handed to a provider whose state locks in on first render, the same <Text style={styles.code}>useState(() =&gt; initialColor)</Text> pattern most context providers use. Render it before the color arrives and patch the prop in later, and it&apos;s stuck on the placeholder forever &mdash; nothing here ever throws or logs an error.
+            <Text style={styles.code}>useReady</Text> only tells the splash screen to keep waiting. It says nothing about when the component using the value first renders. Imagine <Text style={styles.code}>initialColor</Text> below is a saved accent color loading from storage, handed to a provider whose state locks in on first render, the same <Text style={styles.code}>useState(() =&gt; initialColor)</Text> pattern most context providers use. Render it before the color arrives and patch the prop in later, and it&apos;s stuck on the placeholder forever. Nothing here ever throws or logs an error.
           </Text>
 
           <View style={styles.gateRow}>
@@ -209,6 +211,8 @@ const SplashGateDemo = () => {
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
             <Text style={styles.code}>src/utils/splashGate.ts</Text> declares this app&apos;s real gates, currently <Text style={styles.code}>theme</Text> and <Text style={styles.code}>fonts</Text>. <Text style={styles.code}>Theme.tsx</Text> marks <Text style={styles.code}>theme</Text> ready once auto-paper&apos;s Provider reports in, and <Text style={styles.code}>fonts</Text> ready once the icon font every react-native-paper icon in this app depends on finishes loading. Add a new gate any time a future screen picks up another async dependency of its own. That same file also exports <Text style={styles.code}>SplashGate</Text>, the <Text style={styles.code}>Gate</Text> component demoed above, unused so far: <Text style={styles.code}>PersistGate</Text> already blocks every provider below it until Redux&apos;s persisted state has rehydrated, so nothing in this app currently mounts before its data does. It&apos;s there for the first future provider that does.
           </Text>
+
+          <PackageApi name='splash-gate' />
         </ScrollView>
       </ScrollViewProvider>
     </View>
@@ -217,7 +221,7 @@ const SplashGateDemo = () => {
 
 const styles = StyleSheet.create({
   code: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

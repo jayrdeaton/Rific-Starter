@@ -7,8 +7,10 @@ import { useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
 import { WebNote } from '@/components/WebNote'
 import { release } from '@/constants/release'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const INFO_ITEMS = [
@@ -148,6 +150,8 @@ const UpdaterDemo = () => {
               </View>
             ))}
           </Surface>
+
+          <PackageApi name='updater' />
         </ScrollView>
       </ScrollViewProvider>
     </View>
@@ -161,7 +165,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, marginTop: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

@@ -2,6 +2,7 @@ import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const FEATURES = ['A flat map or a globe, with space and stars around it. On phones the globe needs a pre-release of MapLibre Native, picked in app.json', 'Shapes keep their true size and outline wherever they’re moved', 'GeoJSON sources and layers from props, or set every frame from a gesture', 'OpenFreeMap’s light and dark styles, trimmed to what you need, with a plain fallback offline', 'Terrain and a sea floor under the map', 'Camera fitting, long flights, and pan and pinch about the fingers', 'The geo math alone at @rific/map/geo, with no React in it']
@@ -71,8 +72,8 @@ const MapPage = () => {
             {PROPS.map((prop, i) => (
               <View key={prop.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{prop.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{prop.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{prop.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{prop.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {prop.desc}
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 8 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

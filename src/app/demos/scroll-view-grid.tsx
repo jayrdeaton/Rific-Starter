@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const ITEMS = ['Apple', 'Apricot', 'Artichoke', 'Asparagus', 'Avocado', 'Banana', 'Barley', 'Blackberry', 'Blueberry', 'Broccoli', 'Brown Rice', 'Buckwheat', 'Bulgur', 'Carrot', 'Cauliflower', 'Celery', 'Cherry', 'Coconut', 'Corn', 'Cranberry', 'Cucumber', 'Date', 'Dragon Fruit', 'Eggplant', 'Farro', 'Fig', 'Freekeh', 'Garlic', 'Ginger', 'Grape', 'Grapefruit', 'Guava', 'Kamut', 'Kale', 'Kiwi', 'Lemon', 'Lettuce', 'Lime', 'Lychee', 'Mango', 'Melon', 'Millet', 'Mushroom', 'Nectarine', 'Oats', 'Onion', 'Orange', 'Papaya', 'Passion Fruit', 'Peach', 'Pear', 'Pepper', 'Pineapple', 'Plum', 'Pomegranate', 'Potato', 'Pumpkin', 'Quinoa', 'Raspberry', 'Rye', 'Sorghum', 'Spelt', 'Spinach', 'Strawberry', 'Tangerine', 'Teff', 'Tomato', 'Watermelon', 'Wheat', 'White Rice', 'Wild Rice', 'Zucchini']
@@ -39,11 +40,10 @@ const GridDemo = () => {
         value={mode}
         onValueChange={(v) => setMode(v as Mode)}
         buttons={[
-          { value: 'list', label: 'List', icon: 'view-agenda-outline' },
-          { value: 'grid', label: 'Grid', icon: 'view-grid-outline' }
+          { value: 'list', label: 'List' },
+          { value: 'grid', label: 'Grid' }
         ]}
         style={styles.segments}
-        density='small'
       />
     ),
     [mode]
@@ -83,13 +83,13 @@ const GridDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: GAP },
+  container: { ...pageColumn, paddingHorizontal: GAP },
   fill: { flex: 1 },
   footer: { flex: 1, justifyContent: 'center' },
   gridItem: { alignItems: 'center', aspectRatio: 1, borderRadius: 8, flex: 1, justifyContent: 'center', marginBottom: 8, padding: 8 },
   listItem: { borderRadius: 8, marginBottom: 8, padding: 16 },
   row: { gap: GAP },
-  segments: { marginHorizontal: 8 }
+  segments: { marginHorizontal: 60 }
 })
 
 export default GridDemo

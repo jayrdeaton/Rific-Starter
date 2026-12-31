@@ -60,3 +60,6 @@ coverage/
 
 # in / out
 *.txt
+# yalc
+yalc.lock
+.yalc

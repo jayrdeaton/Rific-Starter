@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 import { timeout } from '@/utils/timeout'
 
@@ -56,7 +57,7 @@ const FlatListDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 8 },
+  container: { ...pageColumn, paddingHorizontal: 8 },
   fill: { flex: 1 },
   footer: { flex: 1, justifyContent: 'center' },
   item: { borderRadius: 8, marginBottom: 8, padding: 16 }

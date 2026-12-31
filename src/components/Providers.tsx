@@ -17,6 +17,7 @@ import { PersistGate } from 'redux-persist/integration/react'
 import { useProviderSounds } from '@/hooks/sounds/useDefaultSounds'
 import { persistor, type RootState, store } from '@/redux/store'
 
+import { SolidButton } from './SolidButton'
 import { Theme } from './Theme'
 import { ThemedToaster } from './ThemedToaster'
 
@@ -46,10 +47,17 @@ const HistoryDrawerContainer = ({ children, onClose, visible }: HistoryContainer
   )
 }
 
+// The sheet stops short of the top of the screen, so its content has no notch to clear
+const historySheetStyle = { paddingTop: 0 }
+
 // The toaster's Paper controls (the history and clear chips, and the history list's header buttons)
 // drawn with feedback-press's wrappers, so they click and buzz like every other control. Module
 // level, so ToastProvider gets the same object every render.
 const toastPaper = { ...RNPaper, Chip, IconButton }
+
+// What feedback-press draws with. It's mounted above Theme, but its buttons render below it, where the
+// picked color is known.
+const feedbackPaper = { ...RNPaper, Button: SolidButton }
 
 const FeedbackBridge = ({ children }: ProvidersProps) => {
   const haptic = useSelector((state: RootState) => state.haptic)
@@ -63,7 +71,7 @@ const FeedbackBridge = ({ children }: ProvidersProps) => {
   const soundConfig = useMemo(() => ({ selection: playClick, notification: playPop }), [playClick, playPop])
   const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange, musicInitialValue: music, onMusicChange, sound: soundConfig })
   return (
-    <FeedbackPressProvider paper={RNPaper} {...bridgeProps}>
+    <FeedbackPressProvider paper={feedbackPaper} {...bridgeProps}>
       {children}
     </FeedbackPressProvider>
   )
@@ -120,7 +128,7 @@ export const Providers = ({ children }: ProvidersProps) => {
                           <UpdateChecker />
                           {children}
                         </RNPaper.Portal.Host>
-                        <ThemedToaster historyModal={<HistoryModal Container={HistoryDrawerContainer} />} />
+                        <ThemedToaster historyModal={<HistoryModal Container={HistoryDrawerContainer} style={historySheetStyle} />} />
                       </ToastProvider>
                     </Theme>
                   </KeyboardProvider>

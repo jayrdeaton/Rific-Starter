@@ -5,6 +5,7 @@ import { Keyboard, Platform, StyleSheet, View } from 'react-native'
 import { Text, TextInput, useTheme } from 'react-native-paper'
 
 import { WebNote } from '@/components/WebNote'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // react-native-keyboard-controller has no web version, so neither switch does anything there.
@@ -22,16 +23,16 @@ const KeyboardDemo = () => {
         <ScrollViewHeader backAction={safeBack} caption='@rific/scroll-view' title='Keyboard Aware' />
         <ScrollView contentContainerStyle={styles.container} keyboardAware={keyboardAware} keyboardShouldPersistTaps='handled'>
           <Text variant='bodyMedium' style={[styles.desc, { color: theme.colors.onSurfaceVariant }]}>
-            When enabled, the scroll view adds the keyboard height to its bottom content inset, so focused fields near the bottom of the form stay above the keyboard instead of getting hidden behind it.
+            When enabled, a focused field the keyboard would cover is scrolled to just above it, and so is the next one with the keyboard already open. The scroll view adds the keyboard height to its bottom content inset, so the end of the form can be scrolled clear of the keyboard too.
           </Text>
           <WebNote style={styles.webNote}>Off on web: react-native-keyboard-controller has no web version, so both switches need the iOS or Android app to move anything.</WebNote>
 
-          <View style={[styles.row, footerAboveKeyboard && styles.dimmed]}>
+          <View style={styles.row}>
             <Text variant='bodyMedium'>Keyboard aware</Text>
-            <Switch accessibilityLabel='Keyboard aware' value={keyboardAware} onValueChange={setKeyboardAware} disabled={footerAboveKeyboard || isWeb} />
+            <Switch accessibilityLabel='Keyboard aware' value={keyboardAware} onValueChange={setKeyboardAware} disabled={isWeb} />
           </View>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Has no effect while Footer above keyboard is on, since the floating footer already reserves the keyboard height.
+            Off, the scroll view does neither. A floating footer still makes room for the keyboard, though, and iOS then brings the field up by itself, right against the footer.
           </Text>
           <View style={styles.row}>
             <Text variant='bodyMedium'>Footer above keyboard</Text>
@@ -51,7 +52,7 @@ const KeyboardDemo = () => {
           <TextInput label='ZIP code' mode='outlined' keyboardType='number-pad' style={styles.input} />
           <TextInput label='Notes' mode='outlined' multiline numberOfLines={4} style={styles.input} />
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Focus the field below. It&apos;s the one most likely to end up behind the keyboard.
+            Focus the field below. With Keyboard aware on, it scrolls up above the keyboard, or above the footer when that floats. With both switches off, the keyboard covers it.
           </Text>
           <TextInput label='Last field' mode='outlined' style={styles.input} />
         </ScrollView>
@@ -69,11 +70,10 @@ const KeyboardDemo = () => {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16 },
   desc: { marginTop: 16 },
-  dimmed: { opacity: 0.4 },
   fill: { flex: 1 },
-  footer: { justifyContent: 'space-between', paddingHorizontal: 16 },
+  footer: { justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
   hint: { marginBottom: 8, marginTop: 4 },
   input: { marginBottom: 12 },
   row: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16, marginTop: 12 },

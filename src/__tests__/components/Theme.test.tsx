@@ -17,10 +17,21 @@ jest.mock('../../utils/splashGate', () => ({
   useSplashReady: jest.fn()
 }))
 
+// The color handed to every dialog's main button
+const mockAccents: (string | undefined)[] = []
+jest.mock('@rific/dialogs', () => ({
+  DialogAccentProvider: ({ children, color }: any) => {
+    mockAccents.push(color)
+    return children
+  }
+}))
+
 // Keep provider spy in module scope so the factory closure can reference it.
 const mockProviderCalls: unknown[] = []
 jest.mock('@rific/auto-paper', () => ({
   getChalkboardColor: (color: string) => color,
+  readableTone: (color: string) => color,
+  resolveSeedColor: (color: string) => color,
   Provider: (props: any) => {
     mockProviderCalls.push(props)
     return props.children
@@ -42,6 +53,7 @@ const makeStore = (themeState: { appearance: 'light' | 'dark' | 'system'; color:
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockAccents.length = 0
   mockProviderCalls.length = 0
 })
 
@@ -95,8 +107,8 @@ describe('Theme', () => {
     expect(getFadingScrollConfig().maskedView).toBeDefined()
   })
 
-  it('tones the palette with getChalkboardColor only while the chalkboard setting is on', async () => {
-    const { getChalkboardColor } = jest.requireMock('@rific/auto-paper')
+  it('draws the palette so it reads as text, in chalk while the chalkboard setting is on, and keeps the picked color for the dialogs but in chalk', async () => {
+    const { getChalkboardColor, readableTone } = jest.requireMock('@rific/auto-paper')
     const store = makeStore()
     await render(
       <ReduxProvider store={store}>
@@ -105,11 +117,13 @@ describe('Theme', () => {
         </Theme>
       </ReduxProvider>
     )
-    expect((mockProviderCalls.at(-1) as any).paletteTone).toBeUndefined()
+    expect((mockProviderCalls.at(-1) as any).paletteTone).toBe(readableTone)
+    expect(mockAccents.at(-1)).toBe('#4caf50')
     await act(async () => {
       store.dispatch(settingsActions.setChalkboard(true))
     })
     expect((mockProviderCalls.at(-1) as any).paletteTone).toBe(getChalkboardColor)
+    expect(mockAccents.at(-1)).toBeUndefined()
   })
 
   it('passes an onReady callback to auto-paper Provider', async () => {

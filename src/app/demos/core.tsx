@@ -5,6 +5,8 @@ import { useReducer, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // --- createSettingsContext + createSettingHook ------------------------------------------------
@@ -370,6 +372,8 @@ const CoreDemo = () => {
               </View>
             ))}
           </Surface>
+
+          <PackageApi name='core' />
         </ScrollView>
       </ScrollViewProvider>
     </View>
@@ -378,7 +382,7 @@ const CoreDemo = () => {
 
 const styles = StyleSheet.create({
   code: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

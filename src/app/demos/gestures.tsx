@@ -9,7 +9,9 @@ import { Divider, Icon, List, Surface, Text, useTheme } from 'react-native-paper
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition, SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { PackageApi } from '@/components/PackageApi'
 import { WebNote } from '@/components/WebNote'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 // A pinch takes two fingers on a touch screen. A desktop browser has none (a trackpad pinch never
@@ -81,7 +83,7 @@ const SwipeRow = ({ row, onAskFirst, onRemove }: SwipeRowProps) => {
     <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition}>
       <SwipeToDismiss ref={swipe} onDismiss={handleDelete}>
         <Surface style={[styles.rowCard, { backgroundColor: theme.colors.surface }]} elevation={1}>
-          <List.Item title={row.title} description={row.description} left={(props) => <List.Icon {...props} icon={row.askFirst ? 'lock-outline' : row.icon} />} right={() => <IconButton icon='delete-outline' accessibilityLabel={`Delete ${row.title}`} onPress={handleDelete} />} />
+          <List.Item accessible={false} title={row.title} description={row.description} left={(props) => <List.Icon {...props} icon={row.askFirst ? 'lock-outline' : row.icon} />} right={() => <IconButton icon='delete-outline' accessibilityLabel={`Delete ${row.title}`} onPress={handleDelete} />} />
         </Surface>
       </SwipeToDismiss>
     </Animated.View>
@@ -200,8 +202,8 @@ const GesturesDemo = () => {
             {PROPS.map((prop, i) => (
               <View key={prop.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{prop.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{prop.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{prop.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{prop.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {prop.desc}
@@ -209,6 +211,8 @@ const GesturesDemo = () => {
               </View>
             ))}
           </Surface>
+
+          <PackageApi name='gestures' />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -254,7 +258,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   empty: { marginBottom: 12 },

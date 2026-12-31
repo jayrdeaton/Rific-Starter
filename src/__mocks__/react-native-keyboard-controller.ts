@@ -8,5 +8,7 @@ module.exports = {
   },
   KeyboardProvider: ({ children }: { children?: React.ReactNode }) => children,
   KeyboardAwareScrollView: ({ children }: { children?: React.ReactNode }) => children,
-  useKeyboardHandler: jest.fn()
+  useKeyboardHandler: jest.fn(),
+  useReanimatedFocusedInput: () => ({ input: { value: null }, update: () => Promise.resolve() }),
+  useWindowDimensions: () => ({ height: 844, width: 390 })
 }

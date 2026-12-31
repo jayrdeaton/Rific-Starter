@@ -37,6 +37,7 @@ const TabBar = ({ navigateToTab, state }: BottomTabBarProps) => {
             accessibilityLabel={tab.label}
             accessibilityRole='tab'
             accessibilityState={{ selected: focused }}
+            aria-selected={focused}
             style={styles.tab}
             onPress={() => {
               navigateToTab(route.key)
@@ -67,7 +68,11 @@ const ScrollViewChromeLayout = () => {
   const insets = useSafeAreaInsets()
   return (
     <ScrollViewChromeProvider footprint={TAB_ROW + insets.bottom} useIsActive={useIsFocused}>
-      <Tabs backBehavior='none' screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />} />
+      {/* expo-router draws only the tabs declared here. With none, the whole screen is blank. */}
+      <Tabs backBehavior='none' screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+        <Tabs.Screen name='index' />
+        <Tabs.Screen name='vegetables' />
+      </Tabs>
     </ScrollViewChromeProvider>
   )
 }

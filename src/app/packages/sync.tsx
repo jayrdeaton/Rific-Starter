@@ -2,6 +2,7 @@ import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const FEATURES = ['Makes the SQLite tables from a schema you describe', 'Inserts or replaces a record by its primary key, and removes one', 'Remembers where each table left off, so the next sync fetches only what changed', 'Reshapes API records before they are written, with an optional transform', "Works with expo-sqlite's database as it is, and has no dependencies of its own", "Fetching stays yours: it never touches the network, and doesn't decide when to sync"]
@@ -75,8 +76,8 @@ const SyncPage = () => {
             {METHODS.map((method, i) => (
               <View key={method.name} style={[styles.apiItem, i === 0 && styles.apiItemFirst]}>
                 <View style={styles.propRow}>
-                  <Text style={[styles.code, { color: theme.colors.primary }]}>{method.name}</Text>
-                  <Text style={[styles.code, styles.propType, { color: theme.colors.secondary }]}>{method.type}</Text>
+                  <Text style={[styles.code, { color: theme.colors.onSurface }]}>{method.name}</Text>
+                  <Text style={[styles.code, styles.propType, { color: theme.colors.onSurfaceVariant }]}>{method.type}</Text>
                 </View>
                 <Text variant='bodySmall' style={[styles.propDesc, { color: theme.colors.onSurfaceVariant }]}>
                   {method.desc}
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   codeBlock: { borderRadius: 12, padding: 16 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 8 },
   divider: { marginVertical: 20 },
   fill: { flex: 1 },

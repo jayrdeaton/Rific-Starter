@@ -20,6 +20,8 @@ jest.mock('@rific/auto-paper', () => ({
     return React.createElement(PaperPortal.Host, null, props.children)
   },
   BlurView: (props: any) => props.children,
+  readableTone: (color: string) => color,
+  resolveSeedColor: (color: string) => color,
   themeActions: { initialize: (payload: unknown) => ({ payload, type: 'theme/initialize' }) },
   themeReducer: (state = { appearance: 'system', blur: true, color: '#4caf50', harmony: 'split-complementary' }) => state,
   useAutoPaperTheme: () => ({ fonts: { bodyMedium: { fontFamily: 'Body', fontSize: 14 }, bodySmall: { fontFamily: 'Body', fontSize: 12 } } }),

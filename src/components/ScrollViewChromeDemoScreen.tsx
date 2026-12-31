@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Surface, Text, useTheme } from 'react-native-paper'
 
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 export type ScrollViewChromeDemoScreenProps = {
@@ -59,9 +60,9 @@ export const ScrollViewChromeDemoScreen = ({ items, title }: ScrollViewChromeDem
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 8 },
+  container: { ...pageColumn, paddingHorizontal: 8, paddingTop: 16 },
   fill: { flex: 1 },
-  footer: { justifyContent: 'space-between', paddingHorizontal: 16 },
+  footer: { justifyContent: 'space-between', paddingBottom: 8, paddingHorizontal: 16, paddingTop: 8 },
   hint: { marginBottom: 12, paddingHorizontal: 8 },
   item: { borderRadius: 8, marginBottom: 8, padding: 16 }
 })

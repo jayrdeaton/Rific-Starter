@@ -6,9 +6,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { Divider, Text, useTheme } from 'react-native-paper'
 
+import { PackageApi } from '@/components/PackageApi'
 import { WebNote } from '@/components/WebNote'
 import { useFeedbackSounds } from '@/hooks/useFeedbackSounds'
 import { hapticsSupported } from '@/utils/haptics'
+import { pageColumn } from '@/utils/layout'
 import { safeBack } from '@/utils/navigation'
 
 const HOLD_KEYS = ['A', 'B', 'C'] as const
@@ -254,7 +256,7 @@ const FeedbackPressDemo = () => {
           </View>
 
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            Notice the button above always clicks on touch-down, then also pops if you hold past delayLongPress that&apos;s intentional default wiring, not a bug. Pass exclusive for exactly one or the other: click is deferred to release and only fires if the press never escalated to a long-press. Same onPress/onLongPress on both buttons below Default&apos;s click always lands at ~0ms into the hold; Exclusive&apos;s lands at release, so however long you hold (short of delayLongPress) before letting go is the delay it adds. Hold each briefly and release to measure it, then hold past 400ms to feel Exclusive suppress the click entirely.
+            Notice the button above always clicks on touch-down, then also pops if you hold past delayLongPress: that&apos;s intentional default wiring, not a bug. Pass exclusive for exactly one or the other: click is deferred to release and only fires if the press never escalated to a long-press. Same onPress/onLongPress on both buttons below. Default&apos;s click always lands at ~0ms into the hold; Exclusive&apos;s lands at release, so however long you hold (short of delayLongPress) before letting go is the delay it adds. Hold each briefly and release to measure it, then hold past 400ms to feel Exclusive suppress the click entirely.
           </Text>
           <View style={[styles.row, styles.item]}>
             <View style={styles.compareItem}>
@@ -373,7 +375,7 @@ const FeedbackPressDemo = () => {
           </View>
 
           <Card style={styles.item} onPress={() => {}}>
-            <Card.Title title='Feedback Card' subtitle='Press anywhere on this card for haptic + sound feedback' />
+            <Card.Title title='Feedback Card' subtitle='Press anywhere for haptics and sound' />
           </Card>
 
           <View style={styles.fabRow}>
@@ -388,7 +390,7 @@ const FeedbackPressDemo = () => {
           </View>
 
           <View style={[styles.row, styles.item]}>
-            <Checkbox status={checked ? 'checked' : 'unchecked'} onPress={() => setChecked((c) => !c)} />
+            <Checkbox accessibilityLabel='Example checkbox' status={checked ? 'checked' : 'unchecked'} onPress={() => setChecked((c) => !c)} />
             <Switch accessibilityLabel='Example switch' value={switchOn} onValueChange={setSwitchOn} />
           </View>
 
@@ -447,7 +449,7 @@ const FeedbackPressDemo = () => {
             Hold to Repeat (keyed)
           </Text>
           <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-            useHoldToRepeatByKey keeps a separate timer per key: hold two of these at once (two fingers) and each repeats on its own cadence; releasing one never stops the other.
+            useHoldToRepeatByKey keeps a separate timer per key, so one hook covers a whole row of buttons. Hold any of these and only its own count goes up.
           </Text>
           <View style={styles.row}>
             {HOLD_KEYS.map((key) => (
@@ -459,6 +461,8 @@ const FeedbackPressDemo = () => {
               </View>
             ))}
           </View>
+
+          <PackageApi name='feedback-press' />
         </ScrollView>
       </ScrollViewProvider>
     </View>
@@ -467,7 +471,7 @@ const FeedbackPressDemo = () => {
 
 const styles = StyleSheet.create({
   compareItem: { alignItems: 'center', gap: 4 },
-  container: { paddingHorizontal: 16, paddingTop: 16 },
+  container: { ...pageColumn, paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
   engine: { gap: 12 },
