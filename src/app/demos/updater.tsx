@@ -1,10 +1,11 @@
-import { Button } from '@rific/feedback-press'
+import { Button, Chip } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
-import { useUpdateErrorToast } from '@rific/toaster'
+import { useToast } from '@rific/toaster'
 import { useUpdater } from '@rific/updater'
+import { useUpdateErrorToast } from '@rific/updater/toast'
 import { useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
-import { Chip, Divider, Surface, Text, useTheme } from 'react-native-paper'
+import { Divider, Surface, Text, useTheme } from 'react-native-paper'
 
 import { WebNote } from '@/components/WebNote'
 import { release } from '@/constants/release'
@@ -25,7 +26,7 @@ const INFO_ITEMS = [
   },
   {
     label: 'onError callback',
-    desc: 'Called with the message when check() fails, or when an auto-prompted confirm/reload fails (failed background fetches stay silent), in place of the default Alert. This screen passes useUpdateErrorToast() from @rific/toaster so failures surface as an error toast instead.'
+    desc: 'Called with the message when check() fails, or when an auto-prompted confirm/reload fails (failed background fetches stay silent), in place of the default Alert. This screen passes useUpdateErrorToast() from @rific/updater/toast so failures surface as an error toast instead.'
   },
   {
     label: 'onInfo callback',
@@ -38,8 +39,20 @@ const INFO_ITEMS = [
   {
     label: 'check()',
     desc: 'Manually triggers an update fetch (or reuses an already-staged manifest), then the confirm dialog and reload. Useful in a settings screen, debug panel, or pull-to-refresh handler.'
+  },
+  {
+    label: '<UpdateToast hold={busy} />',
+    desc: 'From @rific/updater/toast: the background updater, said in a toast in place of the confirm dialog. Mount it once, inside ToastProvider, instead of a useUpdater() that checks by itself. While hold is true (a match is on, a form is half filled in) it says nothing, then says it once hold is false.'
   }
 ]
+
+const TOAST_USAGE = `import { UpdateToast } from '@rific/updater/toast'
+
+<ToastProvider paper={RNPaper}>
+  <App />
+  <Toaster />
+  <UpdateToast hold={busy} />
+</ToastProvider>`
 
 // OTA updates don't exist on web, so the manual check is off there.
 const isWeb = Platform.OS === 'web'
@@ -48,6 +61,7 @@ const UpdaterDemo = () => {
   const theme = useTheme()
   const [info, setInfo] = useState<{ title: string; message: string } | null>(null)
   const onError = useUpdateErrorToast()
+  const toast = useToast()
   const { check, checking } = useUpdater({
     autoCheck: false,
     onError,
@@ -108,6 +122,20 @@ const UpdaterDemo = () => {
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
+            Update Toast
+          </Text>
+          <Text variant='bodySmall' style={[styles.toastDesc, { color: theme.colors.onSurfaceVariant }]}>
+            UpdateToast says an update is ready in a toast, for 15 seconds, and a tap restarts into it. One that isn&apos;t tapped loads on the next launch by itself. This app uses the confirm dialog instead, so the button shows a copy of the toast, and tapping it restarts nothing.
+          </Text>
+          <Button mode='outlined' icon='update' onPress={() => toast.info('Update Ready', 'Tap to restart', undefined, { color: theme.colors.primary, duration: 15_000, icon: 'update', onPress: () => undefined })}>
+            Show the Toast
+          </Button>
+          <Surface style={[styles.codeBlock, { backgroundColor: theme.colors.surfaceVariant }]} elevation={0}>
+            <Text style={[styles.code, { color: theme.colors.onSurfaceVariant }]}>{TOAST_USAGE}</Text>
+          </Surface>
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
             How It Works
           </Text>
           <Surface style={[styles.infoCard, { backgroundColor: theme.colors.surfaceVariant }]} elevation={0}>
@@ -127,6 +155,12 @@ const UpdaterDemo = () => {
 }
 
 const styles = StyleSheet.create({
+  code: {
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontSize: 12,
+    lineHeight: 20
+  },
+  codeBlock: { borderRadius: 12, marginTop: 12, padding: 16 },
   container: { paddingHorizontal: 16, paddingTop: 16 },
   desc: { marginTop: 0 },
   divider: { marginVertical: 20 },
@@ -142,6 +176,7 @@ const styles = StyleSheet.create({
   infoItemFirst: { borderTopWidth: 0 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sectionLabel: { marginBottom: 12 },
+  toastDesc: { marginBottom: 12 },
   webNote: { marginTop: 8 }
 })
 

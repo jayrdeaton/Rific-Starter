@@ -23,7 +23,7 @@ A lean, production-ready Expo starter with file-based routing, Redux, theming, a
 
 ### `@rific/core`
 
-The shared foundation: `auto-paper`, `drawer`, `feedback-press`, `resizable-input`, and `scroll-view` all require it as a peer dependency. It has no UI of its own. It holds the `createSettingsContext`/`createSettingsSlice`/`createModuleConfig` factories those packages build their settings Providers, Redux slices, and optional-peer injection on (this app's own [`settingsSlice.ts`](src/redux/settingsSlice.ts) uses `createSettingsSlice` too, so a field added to it later is backfilled with its default on rehydrate instead of coming back `undefined`), plus `safeBack`, an expo-router back-navigation guard that falls back to `/` instead of throwing when there's no back-stack to pop (a screen opened by deep link or browser refresh). Configured once in [`navigation.ts`](src/utils/navigation.ts); every screen's back button goes through it. See [`demos/core.tsx`](src/app/demos/core.tsx) for an isolated, live instance of each factory.
+The shared foundation: `auto-paper`, `dialogs`, `drawer`, `feedback-press`, `gestures`, `resizable-input`, `scroll-view` and `toaster` all require it as a peer dependency. It has no UI of its own. It holds the `createSettingsContext`/`createSettingsSlice`/`createModuleConfig` factories those packages build their settings Providers, Redux slices, and optional-peer injection on (this app's own [`settingsSlice.ts`](src/redux/settingsSlice.ts) uses `createSettingsSlice` too, so a field added to it later is backfilled with its default on rehydrate instead of coming back `undefined`), plus `safeBack`, an expo-router back-navigation guard that falls back to `/` instead of throwing when there's no back-stack to pop (a screen opened by deep link or browser refresh). Configured once in [`navigation.ts`](src/utils/navigation.ts); every screen's back button goes through it. It also tells a touch device from a computer (`useIsTouchPrimaryDevice`), and gives window and container sizes that hold up on the web, where the first reading can be zero or never come (`useSettledWindowDimensions`, `useSettledLayout`). See [`demos/core.tsx`](src/app/demos/core.tsx) for an isolated, live instance of each factory, and the touch check and sizes at work.
 
 ```ts
 // utils/navigation.ts
@@ -75,6 +75,28 @@ const navigationTheme = useMemo(() => {
 // any other component: the semantic roles, typed
 const { colors } = useAutoPaperTheme();
 <Text style={{ color: colors.warning }}>Check your connection</Text>
+```
+
+---
+
+### `@rific/dialogs`
+
+Confirm dialogs, pages and a ready-made Settings screen, all in the theme's colors, with every press through feedback-press. `ConfirmDialog` asks a question with one or two buttons, and works the same on the web, where `Alert.alert` does nothing. `Page` is a whole screen with a back arrow, a title and content that scrolls. `SettingsPage`, from `@rific/dialogs/settings`, has the settings most apps share, each row reading its setting from the package it belongs to (sound, music and haptics from feedback-press, appearance and blur from auto-paper, updates from updater) and showing only where it does something, with room for the app's own. There's nothing to wire: it uses the providers already in [`Providers.tsx`](src/components/Providers.tsx) and [`Theme.tsx`](src/components/Theme.tsx). See [`demos/dialogs.tsx`](src/app/demos/dialogs.tsx) for both kinds of confirm dialog, and the Settings page over this app's real settings, with the app's own Chalkboard setting added.
+
+```tsx
+import { ConfirmDialog } from '@rific/dialogs'
+import { SettingsPage } from '@rific/dialogs/settings'
+import { SettingsSection, SettingsToggle } from '@rific/feedback-press'
+import { useUpdateErrorToast } from '@rific/updater/toast'
+
+<ConfirmDialog visible={asking} title='Delete Album?' message='Its 42 photos go with it.' confirmLabel='Delete' cancelLabel='Cancel' destructive onConfirm={remove} onCancel={() => setAsking(false)} />
+
+// over whatever screen it's on, so it needs no route; links are the app's own web pages
+<SettingsPage visible={open} onDismiss={() => setOpen(false)} version='1.2.3' links={{ support, privacy }} onUpdateError={useUpdateErrorToast()}>
+  <SettingsSection label='This App'>
+    <SettingsToggle icon='draw' label='Chalkboard' value={chalkboard} onValueChange={setChalkboard} />
+  </SettingsSection>
+</SettingsPage>
 ```
 
 ---
@@ -173,7 +195,7 @@ useMusic(require('../../assets/sounds/music-calm.wav'), playing ? 0.4 : 0);
 
 ### `@rific/toaster`
 
-Stacking, animated toast notifications with a history stack and swipe-to-dismiss. Includes a provider and a `useToast` hook. `paper` is an optional injection, for Paper components instead of the plain-RN fallback UI. `pressable` draws every press the toaster makes (a pressable toast's card, its history row) through a component of the app's own: this app passes feedback-press's `Pressable`, and puts feedback-press's `Chip` and `IconButton` in the `paper` it injects for the history and clear chips and the history list's buttons, so every toaster press clicks and buzzes and honors the haptics and sound switches. That replaces the toaster's own expo-haptics tick, so there's no `haptics` prop. This app also swaps the history view's default Modal for a `@rific/drawer` bottom sheet (`HistoryDrawerContainer` in [`Providers.tsx`](src/components/Providers.tsx)), and renders a `Portal.Host` just inside `ToastProvider` so dialogs and menus (which render through a portal) can call `useToast()` too. [`ThemedToaster`](src/components/ThemedToaster.tsx) draws each toast on auto-paper's `BlurView` (a custom `Card`), so toasts frost like `Dialog` and `Menu` while the theme's blur is on, and sets `labelStyle`/`captionStyle` from the theme's `bodyMedium`/`bodySmall`, so a `fontFamily` set on auto-paper's `Provider` reaches toasts too. Each toast can carry overrides: `onPress` makes it a button (a tap calls it and dismisses it), `leading` draws a node of your own (an avatar) in place of its icon, `duration` gives it its own time (`Infinity` keeps it until it's dismissed), and `stack` sends it to a second `<Toaster stack>`. The toaster demo shows each, mounting a second `ThemedToaster` at the top for its own stack.
+Stacking, animated toast notifications with a history stack and swipe-to-dismiss. Includes a provider and a `useToast` hook. `paper` is an optional injection, for Paper components instead of the plain-RN fallback UI. `pressable` draws every press the toaster makes (a pressable toast's card, its history row) through a component of the app's own: this app passes feedback-press's `Pressable`, and puts feedback-press's `Chip` and `IconButton` in the `paper` it injects for the history and clear chips and the history list's buttons, so every toaster press clicks and buzzes and honors the haptics and sound switches. That replaces the toaster's own expo-haptics tick, so there's no `haptics` prop. This app also swaps the history view's default Modal for a `@rific/drawer` bottom sheet (`HistoryDrawerContainer` in [`Providers.tsx`](src/components/Providers.tsx)), and renders a `Portal.Host` just inside `ToastProvider` so dialogs and menus (which render through a portal) can call `useToast()` too. The updater's toasts are `@rific/updater/toast`'s (below). [`ThemedToaster`](src/components/ThemedToaster.tsx) draws each toast on auto-paper's `BlurView` (a custom `Card`), so toasts frost like `Dialog` and `Menu` while the theme's blur is on, and sets `labelStyle`/`captionStyle` from the theme's `bodyMedium`/`bodySmall`, so a `fontFamily` set on auto-paper's `Provider` reaches toasts too. Each toast can carry overrides: `onPress` makes it a button (a tap calls it and dismisses it), `leading` draws a node of your own (an avatar) in place of its icon, `duration` gives it its own time (`Infinity` keeps it until it's dismissed), and `stack` sends it to a second `<Toaster stack>`. The toaster demo shows each, mounting a second `ThemedToaster` at the top for its own stack.
 
 ```tsx
 import { BlurView, useAutoPaperTheme, useBlur } from '@rific/auto-paper';
@@ -210,11 +232,11 @@ info('This one stays', 'Tap it or swipe it away', undefined, { duration: Infinit
 
 ### `@rific/updater`
 
-OTA update hook for Expo apps. Checks for updates on launch and on every foreground resume, prompting to restart as soon as one's found: pass `autoPrompt: false` to stage them silently instead. Also exposes a manual `check()`, plus `onConfirm`/`onInfo`/`onError` callbacks to replace the default `Alert.alert` dialogs. This app calls it from a small `UpdateChecker` inside `ToastProvider` in [`Providers.tsx`](src/components/Providers.tsx), so `onError` (in practice a failed confirm/reload during the auto-prompt, since `UpdateChecker` never calls `check()`) shows an error toast instead of an `Alert`. Failed background checks stay silent. When the user says yes, the app restarts into the update behind its splash rather than expo-updates' white loading screen: [`_layout.tsx`](src/app/_layout.tsx) hands `setReloadSplash` the same light and dark splash images app.json gives the `expo-splash-screen` plugin, and the updater reads the colors from app.json itself.
+OTA update hook for Expo apps. Checks for updates on launch and on every foreground resume, prompting to restart as soon as one's found: pass `autoPrompt: false` to stage them silently instead. Also exposes a manual `check()`, plus `onConfirm`/`onInfo`/`onError` callbacks to replace the default `Alert.alert` dialogs. This app calls it from a small `UpdateChecker` inside `ToastProvider` in [`Providers.tsx`](src/components/Providers.tsx), so `onError` (in practice a failed confirm/reload during the auto-prompt, since `UpdateChecker` never calls `check()`) shows an error toast instead of an `Alert`. Failed background checks stay silent. That `onError` is `useUpdateErrorToast`, from `@rific/updater/toast`, which also has `UpdateToast`: mounted in place of `UpdateChecker`, it says an update is ready in a toast that restarts on a tap, instead of asking in a dialog, and its `hold` keeps it quiet while something mustn't be interrupted. The updater demo shows a copy of that toast. When the user says yes, the app restarts into the update behind its splash rather than expo-updates' white loading screen: [`_layout.tsx`](src/app/_layout.tsx) hands `setReloadSplash` the same light and dark splash images app.json gives the `expo-splash-screen` plugin, and the updater reads the colors from app.json itself.
 
 ```tsx
-import { useUpdateErrorToast } from '@rific/toaster';
 import { setReloadSplash, useUpdater } from '@rific/updater';
+import { useUpdateErrorToast } from '@rific/updater/toast';
 
 // _layout.tsx, at module scope next to SplashScreen.preventAutoHideAsync()
 setReloadSplash({ image: require('../../assets/images/splash-light.png'), darkImage: require('../../assets/images/splash-dark.png') });
@@ -351,7 +373,9 @@ These are not included by default but are built to work seamlessly with this sta
 | Package | Description |
 |---|---|
 | `@rific/heatmap` | GitHub-style activity heatmap with SVG rendering and customizable cell modes |
-| `@rific/scanner` | Full-screen barcode scanner with animated overlays, pinch zoom, timeout ring, and scan tracking |
+| `@rific/map` | True-size maps on MapLibre, flat or on a globe, with shapes drawn from props or the UI thread |
+| `@rific/scanner` | Full-screen barcode scanner with animated overlays, pinch zoom, timeout ring, and scan tracking. Needs `@rific/timer` too |
+| `@rific/skia` | Loads React Native Skia on the web before anything draws with it (`lazySkia`) |
 | `@rific/sync` | Keeps server records in SQLite with `expo-sqlite`: makes the tables, writes and removes records, and remembers where each sync left off |
 | `@rific/timer` | Animated SVG progress ring timer |
 

@@ -1,4 +1,4 @@
-import { createModuleConfig, createSettingHook, createSettingsContext, createSettingsSlice, getNavigationConfig, type OptionalModule } from '@rific/core'
+import { createModuleConfig, createSettingHook, createSettingsContext, createSettingsSlice, getNavigationConfig, type OptionalModule, useIsTouchPrimaryDevice, useSettledLayout, useSettledWindowDimensions } from '@rific/core'
 import { Button, Chip, Switch } from '@rific/feedback-press'
 import { ScrollView, ScrollViewHeader, ScrollViewProvider } from '@rific/scroll-view'
 import { useReducer, useState } from 'react'
@@ -68,6 +68,14 @@ const INFO_ITEMS = [
   {
     label: 'safeBack / configureNavigation',
     desc: 'A zero-argument expo-router back-navigation guard built on createModuleConfig. Goes back when there is history, otherwise replaces to fallbackPath (default "/") instead of throwing "GO_BACK was not handled by any navigator".'
+  },
+  {
+    label: 'useIsTouchPrimaryDevice()',
+    desc: 'Whether this is a touch device (a phone or a tablet, in its browser too) or a computer, however thin its window. A best guess at “no keyboard here”, for choosing what to show first. A package that can tell a Mac from an iPad says so with setTouchPrimaryDevice(false).'
+  },
+  {
+    label: 'useSettledWindowDimensions(), useSettledLayout()',
+    desc: 'Window and container sizes that hold up on the web, where the first reading can be zero, or never come. On native they are the plain versions. Both send the window a resize event too, which a Skia canvas needs to paint its first frame: pass resizeEvent: false where there is no canvas, as here.'
   }
 ]
 
@@ -234,6 +242,46 @@ const SafeBackDemo = () => {
   )
 }
 
+const TouchDemo = () => {
+  const theme = useTheme()
+  const isTouch = useIsTouchPrimaryDevice()
+
+  return (
+    <View>
+      <Readout>{`useIsTouchPrimaryDevice() = ${isTouch}`}</Readout>
+      <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+        {isTouch ? 'A phone or a tablet: show touch controls first.' : 'A computer: show the keyboard first.'} In a browser it follows a mouse or trackpad being attached or taken away.
+      </Text>
+    </View>
+  )
+}
+
+const SizesDemo = () => {
+  const theme = useTheme()
+  const { height, width } = useSettledWindowDimensions()
+  const { onLayout, ref, size } = useSettledLayout({ resizeEvent: false })
+  const [narrow, setNarrow] = useState(false)
+
+  return (
+    <View>
+      <Readout>{`useSettledWindowDimensions() = ${Math.round(width)} x ${Math.round(height)}`}</Readout>
+      <View ref={ref} onLayout={onLayout} style={[styles.measured, narrow && styles.measuredNarrow, { borderColor: theme.colors.primary }]}>
+        <Text variant='bodySmall' style={styles.code}>
+          {size ? `${Math.round(size.width)} x ${Math.round(size.height)}` : 'null'}
+        </Text>
+      </View>
+      <View style={styles.row}>
+        <Button mode='outlined' compact onPress={() => setNarrow((value) => !value)}>
+          {narrow ? 'Make It Wider' : 'Make It Narrower'}
+        </Button>
+      </View>
+      <Text variant='bodySmall' style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
+        The box measures itself with useSettledLayout: put its ref and onLayout on a view, and size is null until it has been measured.
+      </Text>
+    </View>
+  )
+}
+
 const CoreDemo = () => {
   const theme = useTheme()
 
@@ -243,7 +291,7 @@ const CoreDemo = () => {
         <ScrollViewHeader backAction={safeBack} title='Core' caption='@rific/core' />
         <ScrollView contentContainerStyle={styles.container}>
           <Text variant='bodyMedium' style={[styles.desc, { color: theme.colors.onSurfaceVariant }]}>
-            The shared foundation that auto-paper, drawer, feedback-press, resizable-input and scroll-view require as a peer: one home for the settings-context, Redux-slice and optional-module-injection shapes they each used to hand-roll separately, plus <Text style={styles.code}>safeBack</Text>. It has no UI of its own, so the first three sections below each run an isolated instance of a factory, not this app&apos;s real store; the safeBack section uses the app&apos;s real navigation config.
+            The shared foundation that most of the @rific packages require as a peer: one home for the settings-context, Redux-slice and optional-module-injection shapes they each used to hand-roll separately, plus <Text style={styles.code}>safeBack</Text>, a touch check and sizes that settle on the web. It has no UI of its own, so the first three sections below each run an isolated instance of a factory, not this app&apos;s real store; the safeBack section uses the app&apos;s real navigation config.
           </Text>
 
           <Divider style={styles.divider} />
@@ -278,6 +326,18 @@ const CoreDemo = () => {
             safeBack
           </Text>
           <SafeBackDemo />
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            Touch or a Computer
+          </Text>
+          <TouchDemo />
+
+          <Divider style={styles.divider} />
+          <Text variant='titleMedium' style={styles.sectionLabel}>
+            Sizes That Settle
+          </Text>
+          <SizesDemo />
 
           <Divider style={styles.divider} />
           <Text variant='titleMedium' style={styles.sectionLabel}>
@@ -333,6 +393,8 @@ const styles = StyleSheet.create({
   infoItemDesc: { marginTop: 4 },
   infoItemFirst: { borderTopWidth: 0 },
   logLabel: { marginTop: 16 },
+  measured: { alignItems: 'center', borderRadius: 8, borderWidth: 1, height: 72, justifyContent: 'center', marginTop: 12 },
+  measuredNarrow: { width: '60%' },
   readout: { borderRadius: 8, marginTop: 8, padding: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   sectionLabel: { marginBottom: 8 },

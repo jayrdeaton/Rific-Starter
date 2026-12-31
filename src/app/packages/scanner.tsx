@@ -55,11 +55,11 @@ const ScannerPage = () => {
         <ScrollView contentContainerStyle={styles.container}>
           <Text variant='headlineSmall'>Scanner</Text>
           <Text variant='bodyMedium' style={[styles.desc, { color: theme.colors.onSurfaceVariant }]}>
-            Full-screen barcode scanner for React Native with animated scan overlays, pinch-to-zoom, a timeout countdown ring, and scan deduplication. Wraps expo-camera with a ready-to-use scanning experience. react-native-paper and react-native-safe-area-context are optional: configure them once via configureScanner() for richer icon buttons and real device insets.
+            Full-screen barcode scanner for React Native with animated scan overlays, pinch-to-zoom, a timeout countdown ring, and scan deduplication. Wraps expo-camera with a ready-to-use scanning experience. The countdown ring is @rific/timer, so that goes in too. react-native-paper and react-native-safe-area-context are optional: configure them once via configureScanner() for richer icon buttons and real device insets.
           </Text>
 
           <Surface style={[styles.installBox, { backgroundColor: theme.colors.surfaceVariant }]} elevation={0}>
-            <Text style={[styles.code, { color: theme.colors.onSurfaceVariant }]}>npx expo install @rific/scanner expo-camera react-native-svg</Text>
+            <Text style={[styles.code, { color: theme.colors.onSurfaceVariant }]}>npx expo install @rific/scanner @rific/timer expo-camera react-native-svg</Text>
           </Surface>
 
           <Divider style={styles.divider} />

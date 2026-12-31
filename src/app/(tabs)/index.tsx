@@ -12,15 +12,15 @@ type PackageEntry = {
   route: string
 }
 
-// @rific/core leads the list, ahead of the alphabetical order everything else follows: five of the
-// installed packages below (plus the optional scanner) require it as a peer, so it reads as the
+// @rific/core leads the list, ahead of the alphabetical order everything else follows: most of
+// the installed packages below (plus the optional scanner) require it as a peer, so it reads as the
 // baseline rather than one more entry.
 const INSTALLED: PackageEntry[] = [
   {
     name: 'core',
     label: '@rific/core',
     icon: 'cube-outline',
-    description: 'The shared foundation: settings context & Redux slice factories, module config, safeBack',
+    description: 'The shared foundation: settings and module config factories, safeBack, touch and size hooks',
     route: '/demos/core'
   },
   {
@@ -29,6 +29,13 @@ const INSTALLED: PackageEntry[] = [
     icon: 'palette-outline',
     description: 'Adaptive Material 3 theming from a seed color',
     route: '/demos/auto-paper'
+  },
+  {
+    name: 'dialogs',
+    label: '@rific/dialogs',
+    icon: 'card-text-outline',
+    description: 'Confirm dialogs, pages and a ready-made Settings screen',
+    route: '/demos/dialogs'
   },
   {
     name: 'drawer',
@@ -111,11 +118,25 @@ const OPTIONAL: PackageEntry[] = [
     route: '/packages/heatmap'
   },
   {
+    name: 'map',
+    label: '@rific/map',
+    icon: 'earth',
+    description: 'True-size maps and a globe, on MapLibre',
+    route: '/packages/map'
+  },
+  {
     name: 'scanner',
     label: '@rific/scanner',
     icon: 'barcode-scan',
     description: 'Full-screen barcode scanner with animated overlays',
     route: '/packages/scanner'
+  },
+  {
+    name: 'skia',
+    label: '@rific/skia',
+    icon: 'drawing',
+    description: 'Loads React Native Skia on the web before anything draws with it',
+    route: '/packages/skia'
   },
   {
     name: 'sync',
