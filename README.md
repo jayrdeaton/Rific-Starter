@@ -420,6 +420,14 @@ npm run typecheck
 npm run doctor       # expo install --fix + expo-doctor
 ```
 
+### Icons on the Web
+
+The web version draws its icons from a small font of just the ones in use, `assets/fonts/icons.woff2`, made by [`@infinitetoken/metro-config`](https://github.com/infinitetoken/metro-config). iPhone and Android have the full set. When you add an icon, or update a package that did, a test fails until you make the font again:
+
+```bash
+npm run icon-font
+```
+
 ### EAS
 
 `build` and `update` are plain `eas build` and `eas update`, with the build profiles (`development`, `preview`, `production`) in [eas.json](eas.json). Nothing in them runs `npm run verify`, so run it first:
